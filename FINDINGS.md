@@ -1,7 +1,7 @@
 # Findings so far
 
-Phase 2, 1 January 2027. The project was run in full twice, on Google Colab and on a
-development machine. Small differences between runs are normal. The locked test matches
+Phases 2 and 3, January 2027. Phase 2 was run in full twice, on Google Colab and on a
+development machine. Phase 3 was run once, on a Colab GPU. Small differences between runs are normal. The locked test matches
 (Euro 2024, Bundesliga 2023/24) have not been used.
 
 ## 1. The model's percentages can be trusted
@@ -54,6 +54,34 @@ of his value comes before the shot. Full table: `results/player_values_pl_2015_1
 
 For scoring, the improvement was about 13% on club matches and 12% on international matches.
 Most training data is club football, which may be the reason. Phase 5 tests this properly.
+
+## 6. The transformer did not beat the simple model
+
+![Phase 3](results/figures/phase3_models.png)
+
+| Model | Scoring | Conceding |
+|---|---|---|
+| XGBoost, 3 actions (Phase 2) | 12.97% | 13.54% |
+| XGBoost, 10 actions | 12.97% | 13.54% |
+| Transformer, 3 actions | 12.97% | 13.52% |
+| Transformer, 10 actions (three runs) | 12.40% to 12.91% | 12.84% to 13.36% |
+| Transformer, 20 actions | 12.69% | 12.99% |
+| Average of the three 10-action runs | 13.09% | 13.50% |
+| That average combined with XGBoost | 13.18% | 13.70% |
+
+- **No single transformer beat XGBoost.** The best one tied with it.
+- **A longer history did not help either model.** Three actions seem to hold nearly all the
+  useful information in this data.
+- **Combining both helps slightly.** It cut the Phase 2 loss by 0.24% for scoring (95%
+  interval 0.13% to 0.34%) and 0.19% for conceding (0.02% to 0.34%). That is real but small
+  for the cost: four models instead of one.
+- **One training run is not enough.** The three identical 10-action models differed by 0.5
+  points, more than most gaps in this table.
+
+So XGBoost stays as the action model. The transformer had about 640,000 parameters and one
+set of training settings, chosen before seeing these results. A larger or better-tuned one
+might do better. The next step is different information, not a longer history: where the
+other players are (Phase 4).
 
 ## Limits
 
