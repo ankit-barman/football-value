@@ -28,8 +28,11 @@ def _codes(s, names):
     return c
 
 
-def state_features(a, gender_f, international):
-    """`a` must be sorted by match and action. Returns (matrix, names, kinds)."""
+def state_features(a, gender_f, international, lags=LAGS):
+    """`a` must be sorted by match and action. Returns (matrix, names, kinds).
+
+    Actions further back than the first three are described more briefly.
+    """
     cols, names, kinds = [], [], []
 
     def add(name, v, kind="q"):
@@ -42,7 +45,7 @@ def state_features(a, gender_f, international):
     xy = {c: a[c].to_numpy("float32") for c in ("x", "y", "end_x", "end_y")}
     n = len(a)
 
-    for k in range(LAGS):
+    for k in range(lags):
         src = np.arange(n) - k
         valid = src >= 0
         src = np.maximum(src, 0)
@@ -58,10 +61,14 @@ def state_features(a, gender_f, international):
         s = f"_{k}"
         add("type" + s, lag(kind), "c")
         add("success" + s, lag(ok))
+        d1, a1 = goal_geometry(p["end_x"], p["end_y"])
+        if k >= LAGS:
+            add("end_x" + s, p["end_x"]); add("end_y" + s, p["end_y"]); add("end_dist" + s, d1)
+            add("same_team" + s, np.where(valid, same, np.nan)); add("seconds_since" + s, time - lag(time))
+            continue
         for c, v in p.items():
             add(c + s, v)
         d0, a0 = goal_geometry(p["x"], p["y"])
-        d1, a1 = goal_geometry(p["end_x"], p["end_y"])
         add("start_dist" + s, d0); add("start_angle" + s, a0)
         add("end_dist" + s, d1); add("end_angle" + s, a1)
         add("move_x" + s, p["end_x"] - p["x"]); add("move_y" + s, p["end_y"] - p["y"])

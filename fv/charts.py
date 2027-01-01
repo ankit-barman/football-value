@@ -76,3 +76,26 @@ def positions(metrics):
     ax.set_xlabel("Reduction in log loss (%), with 95% interval")
     _title(ax, "Player positions help a little with scoring", "Same matches with and without 360 data. Crossing zero means unproven")
     fig.tight_layout(); return fig
+
+
+def ladder(metrics):
+    """Phase 3: every model on the same validation actions."""
+    names = sorted(metrics["models"], key=lambda n: metrics["models"][n]["scores"]["improvement"])
+    fig, axes = plt.subplots(1, 2, figsize=(11, 1.6 + .42 * len(names)), sharey=True)
+    for ax, key, label in zip(axes, ("scores", "concedes"), ("Scoring", "Conceding")):
+        v = [100 * metrics["models"][n][key]["improvement"] for n in names]
+        colours = [BLUE if "Transformer" in n else ORANGE for n in names]
+        lo = min(v) - .15 * (max(v) - min(v)) - .1
+        ax.hlines(range(len(v)), lo, v, color=GRID, lw=1.5, zorder=1)
+        ax.scatter(v, range(len(v)), c=colours, s=80, zorder=2, edgecolor="white", lw=1.2)
+        for i, x in enumerate(v):
+            ax.annotate(f"{x:.2f}%", (x, i), (8, 0), textcoords="offset points", va="center", fontsize=10)
+        ax.set_xlim(lo, max(v) + .3 * (max(v) - lo)); ax.set_xticks([])
+        ax.spines["bottom"].set_visible(False); ax.tick_params(length=0)
+        ax.set_title(label, loc="left", fontsize=12, color=INK)
+    axes[0].set_yticks(range(len(names)), names)
+    h = fig.get_figheight()
+    fig.suptitle("Transformer against XGBoost", x=.01, y=1 - .1 / h, va="top", ha="left", fontsize=14, fontweight="bold")
+    fig.text(.01, 1 - .45 / h, "Improvement over guessing the average, on the same 576 unseen matches. "
+             "Blue includes a transformer. Axes do not start at zero", color=MUTED, fontsize=10, va="top")
+    fig.tight_layout(rect=(0, 0, 1, 1 - .75 / h)); return fig
