@@ -1,2 +1,67 @@
-# football-value
-How much does each football action change a team's chance of scoring? Built on 3,961 matches of StatsBomb Open Data.
+# Which actions really help a football team score?
+
+Goals and assists miss most of what wins matches. This project gives every pass, carry,
+tackle and shot a value: how much it changed the team's chance of scoring and conceding
+within the next 10 actions.
+
+![Player ranking](results/figures/players.png)
+
+**Read the results:** [FINDINGS.md](FINDINGS.md) ·
+**Run it:** open [notebooks/football_value.ipynb](notebooks/football_value.ipynb) in Google Colab
+
+## Progress
+
+| Phase | What | Status |
+|---|---|---|
+| 1 | Data: 3,961 matches, 6.7 million actions, 644,000 player snapshots | Done |
+| 2 | Simple model: XGBoost on the last three actions | Done |
+| 3 | Transformer on longer action sequences | Next |
+| 4 | Graph neural network on player positions | Planned |
+| 5 | Final test on locked matches, and club vs international bias test | Planned |
+| 6 | Match viewer app | Planned |
+
+## Run it without Colab
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q                  # checks the logic
+python scripts/build_data.py         # downloads and converts every match (about 313 MB)
+python scripts/check_data.py         # checks the dataset
+python scripts/train_simple.py       # trains and tests the models
+python scripts/value_players.py      # values the Premier League 2015/16
+```
+
+## How it is organised
+
+| Path | Contents |
+|---|---|
+| `fv/actions.py` | Turns raw events into actions and labels goals |
+| `fv/features.py` | Describes each situation for the model |
+| `fv/values.py` | Turns predictions into a value per action |
+| `fv/splits.py` | Decides which matches are for training, validation and the final test |
+| `scripts/` | The steps above |
+| `results/` | Metrics, player table and charts |
+| `models/` | Trained models |
+| `notebooks/` | The whole project in one notebook, with outputs from Google Colab |
+| `docs/` | Illustrated project plan |
+
+The files in `results/` and `models/` come from the development machine run. The notebook
+shows the Colab run. [FINDINGS.md](FINDINGS.md) compares the two.
+
+## Rules that keep the results honest
+
+- Euro 2024 and Bundesliga 2023/24 are locked until Phase 5. Nothing here has used them.
+- Matches are split whole, so one match is never in both training and validation.
+- Players are rated by a model that never saw their league season.
+- Goals themselves are left out of the scoring, because predicting them would be trivial.
+
+## Data notes
+
+Nine of the 426 matches listed with 360 data are unusable: seven files have IDs that do
+not match their events, one is damaged and one holds a single snapshot.
+
+## Credit
+
+Data: [StatsBomb Open Data](https://github.com/statsbomb/open-data). The method follows
+VAEP (Decroos et al., 2019). StatsBomb asks that published work names it as the source and
+shows its logo. Read its licence before any commercial use.
