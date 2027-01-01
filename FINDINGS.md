@@ -63,3 +63,9 @@ Most training data is club football, which may be the reason. Phase 5 tests this
   raises a player's value.
 - **Winning a penalty earns no direct credit.** The cost goes to the player who fouled.
 - **Team strength is not removed.** Players in strong teams have more good options.
+
+## Data source
+
+<img src="docs/statsbomb-logo.png" alt="StatsBomb" width="320">
+
+Data: [StatsBomb Open Data](https://github.com/statsbomb/open-data).

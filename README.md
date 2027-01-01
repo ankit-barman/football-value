@@ -4,6 +4,8 @@ Goals and assists miss most of what wins matches. This project gives every pass,
 tackle and shot a value: how much it changed the team's chance of scoring and conceding
 within the next 10 actions.
 
+Data: **StatsBomb** ([credit](#credit))
+
 ![Player ranking](results/figures/players.png)
 
 **Read the results:** [FINDINGS.md](FINDINGS.md) ·
@@ -62,6 +64,11 @@ not match their events, one is damaged and one holds a single snapshot.
 
 ## Credit
 
-Data: [StatsBomb Open Data](https://github.com/statsbomb/open-data). The method follows
-VAEP (Decroos et al., 2019). StatsBomb asks that published work names it as the source and
-shows its logo. Read its licence before any commercial use.
+<a href="https://github.com/statsbomb/open-data"><img src="docs/statsbomb-logo.png" alt="StatsBomb" width="320"></a>
+
+**Data source: StatsBomb.** This analysis uses [StatsBomb Open Data](https://github.com/statsbomb/open-data).
+The conclusions are mine and not necessarily those of StatsBomb. The raw match data is not
+included here; the scripts download it from StatsBomb. Their user agreement allows research
+and shared analysis, but not commercial use or redistribution of the data.
+
+The method follows VAEP (Decroos et al., 2019).
