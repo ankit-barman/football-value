@@ -1,6 +1,6 @@
 # How I tested the models
 
-The detail behind [the findings](FINDINGS.md), in the order the work was done.
+The detail behind [the findings](findings.md), in the order the work was done.
 
 Phases 2 to 5, January 2027. Phase 2 was run in full twice, on Google Colab and on a
 development machine. Phase 3 was run once, on a Colab GPU. Phase 4's final run was on a
@@ -10,7 +10,7 @@ before that.
 
 ## 1. The model's percentages can be trusted
 
-![Calibration](results/figures/calibration.png)
+![Calibration](../results/figures/model_calibration.png)
 
 On 576 validation matches, predicted chances track what really happened. Actions rated
 around 5.4% led to a goal 5.3% of the time. It is slightly too confident at the top:
@@ -18,7 +18,7 @@ actions rated around 22% led to a goal 19% of the time.
 
 ## 2. Recent history matters, not just where the ball is
 
-![Comparison](results/figures/comparison.png)
+![Comparison](../results/figures/model_vs_ball_position.png)
 
 | Chance of | Ball position only | Last 3 actions |
 |---|---|---|
@@ -31,7 +31,7 @@ transformer and GNN must beat.
 
 ## 3. Player positions help a little, so far
 
-![Positions](results/figures/positions.png)
+![Positions](../results/figures/model_positions_first_look.png)
 
 | Run | Scoring | Conceding |
 |---|---|---|
@@ -48,11 +48,11 @@ tests whether a graph network can get more from the same snapshots.
 
 ## 4. Riyad Mahrez comes out on top in 2015/16
 
-![Players](results/figures/players.png)
+![Players](../results/figures/players_top_12.png)
 
 Leicester won the league that season. These values come from a model that never saw any
 Premier League 2015/16 match. Mesut Özil ranks fourth with only six goals, because most
-of his value comes before the shot. He also had 19 assists. Full table: `results/player_values_pl_2015_16.csv`.
+of his value comes before the shot. He also had 19 assists. Full table: `results/tables/player_values_pl_2015_16.csv`.
 
 ## 5. Club and international football: a small gap
 
@@ -61,7 +61,7 @@ Most training data is club football, which may be the reason. Section 8 tests th
 
 ## 6. The transformer did not beat the simple model
 
-![Phase 3](results/figures/phase3_models.png)
+![Phase 3](../results/figures/model_transformer.png)
 
 | Model | Scoring | Conceding |
 |---|---|---|
@@ -89,7 +89,7 @@ other players are (Phase 4).
 
 ## 7. Player positions help a little, and simple counts do as well as the graph network
 
-![Phase 4](results/figures/phase4_positions.png)
+![Phase 4](../results/figures/model_graph_network.png)
 
 Every method here starts from an action model that never saw these 335 matches, then
 adjusts it. The table shows how much each one reduces the loss.
@@ -126,14 +126,14 @@ action model already knows how each action turned out.
 ### This was the second attempt
 
 In the first attempt every model learned directly from goals, and none added anything clear
-(`results/phase4_first_attempt.json`). Goals are too rare for 335 matches to teach a network
+(`results/metrics/graph_network_first_attempt.json`). Goals are too rare for 335 matches to teach a network
 much. In the second, models learned from how promising the situation was three actions later
-(`outlook` in `fv/values.py`) and were still judged on real goals. The change was made after
+(`outlook` in `football_value/values.py`) and were still judged on real goals. The change was made after
 seeing the first results on the same matches, so the locked test in section 8 is the fair check.
 
 ## 8. The final test: the simple model holds up
 
-The 85 locked matches were opened once, on 2 January 2027. [The plan](TEST_PLAN.md) and the
+The 85 locked matches were opened once, on 2 January 2027. [The plan](test_plan.md) and the
 code were published first, and the run used that exact version (commit `3533a6f`). No model
 was changed afterwards.
 
@@ -150,7 +150,7 @@ than the ball position model's (95% interval 3.2% to 5.1%). It won on both sets 
 
 ### The other questions
 
-![Final test](results/figures/phase5_final_test.png)
+![Final test](../results/figures/model_final_test.png)
 
 | Question | Scoring | Conceding |
 |---|---|---|
@@ -200,6 +200,6 @@ sets are men's football.
 
 ## Data source
 
-<img src="docs/statsbomb-logo.png" alt="StatsBomb" width="320">
+<img src="statsbomb-logo.png" alt="StatsBomb" width="320">
 
 Data: [StatsBomb Open Data](https://github.com/statsbomb/open-data).

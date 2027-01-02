@@ -1,6 +1,6 @@
 """Phase 2: the simple model everything else must beat.
 
-    python scripts/train_simple.py
+    python scripts/train_xgboost.py
 
 Reads data/, writes models/ and results/. The locked test matches are never read.
 """
@@ -16,8 +16,8 @@ import pandas as pd
 import xgboost as xgb
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fv import evaluate as ev  # noqa: E402
-from fv.features import COLUMNS, POSITION_NAMES, position_features, state_features  # noqa: E402
+from football_value import evaluate as ev  # noqa: E402
+from football_value.features import COLUMNS, POSITION_NAMES, position_features, state_features  # noqa: E402
 
 TARGETS = ("scores", "concedes")
 PARAMS = dict(objective="binary:logistic", eval_metric="logloss", tree_method="hist",
@@ -93,7 +93,7 @@ def main():
         full = fit(X, y, names, kinds, train & ~tune, train & tune, a.device)
         p = predict(full, X[val])
         res["XGBoost, last 3 actions"] = ev.scores(y[val], p, base)
-        full.save_model(f"models/simple_{target}.ubj")
+        full.save_model(f"models/xgboost_{target}.ubj")
         out["models"][target] = res
         out["calibration"][target] = ev.calibration(y[val], p)
         g = full.get_score(importance_type="total_gain")
@@ -106,7 +106,7 @@ def main():
                 "Men": (kv.gender == "male").to_numpy(), "Women": (kv.gender == "female").to_numpy()}.items()}
         say(target, {n: round(r["improvement"], 4) for n, r in res.items()}, "trees", full.num_boosted_rounds())
         rated = fit(X, y, names, kinds, train & ~tune & ~league, train & tune & ~league, a.device)
-        rated.save_model(f"models/rating_{target}.ubj")
+        rated.save_model(f"models/player_rating_{target}.ubj")
         say(target, "rating model done")
 
     # Do player positions help? Same matches, same rows, 5 folds split by match.
@@ -145,7 +145,7 @@ def main():
             r[name] = {"loss_reduction": g, "ci95": c, "matches": int(len(np.unique(mid[mask])))}
         out["positions"][target] = r
         say("positions", target, round(gain, 4), [round(c, 4) for c in ci])
-    Path("results/phase2_metrics.json").write_text(json.dumps(out, indent=1))
+    Path("results/metrics/xgboost.json").write_text(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":

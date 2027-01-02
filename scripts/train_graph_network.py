@@ -1,6 +1,6 @@
 """Phase 4: do player positions help, and does a graph network use them best?
 
-    python scripts/train_graph.py          # needs a GPU for the full run
+    python scripts/train_graph_network.py          # needs a GPU for the full run
 
 The action model is trained on matches without 360 data, so it has never seen the 335
 matches used here. Every other model starts from its prediction and adjusts it. All are
@@ -8,7 +8,7 @@ scored on the same actions with five folds, split by match. The locked test matc
 never read.
 
 Goals are too rare for 335 matches to teach a network much. So models here learn from the
-outlook three actions later (see fv/values.py), which is far less noisy. They are still
+outlook three actions later (see football_value/values.py), which is far less noisy. They are still
 judged on real goals.
 """
 import argparse
@@ -23,14 +23,14 @@ import torch
 import xgboost as xgb
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fv import evaluate as ev  # noqa: E402
-from fv.actions import HORIZON, add_labels  # noqa: E402
-from fv.features import COLUMNS, POSITION_NAMES, position_features, state_features  # noqa: E402
-from fv.graph import Snapshots, predict, snapshot_arrays, train  # noqa: E402
-from fv.values import outlook  # noqa: E402
-from scripts.train_simple import PARAMS, TARGETS, bucket, fit  # noqa: E402
+from football_value import evaluate as ev  # noqa: E402
+from football_value.actions import HORIZON, add_labels  # noqa: E402
+from football_value.features import COLUMNS, POSITION_NAMES, position_features, state_features  # noqa: E402
+from football_value.graph import Snapshots, predict, snapshot_arrays, train  # noqa: E402
+from football_value.values import outlook  # noqa: E402
+from scripts.train_xgboost import PARAMS, TARGETS, bucket, fit  # noqa: E402
 
-OUT = Path("results/phase4_metrics.json")
+OUT = Path("results/metrics/graph_network.json")
 ACTIONS = "Action model"
 NO_POS, COUNTS = "Adjusted on these matches, no positions", "Simple position counts"
 AHEAD = 3

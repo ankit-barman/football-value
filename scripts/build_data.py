@@ -14,9 +14,9 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fv.actions import to_actions, to_frames  # noqa: E402
-from fv.source import all_matches, fetch  # noqa: E402
-from fv.splits import split_of  # noqa: E402
+from football_value.actions import to_actions, to_frames  # noqa: E402
+from football_value.source import all_matches, fetch  # noqa: E402
+from football_value.splits import split_of  # noqa: E402
 
 
 def one_match(m):

@@ -19,12 +19,12 @@ import torch
 import xgboost as xgb
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fv import evaluate as ev  # noqa: E402
-from fv.features import COLUMNS, state_features  # noqa: E402
-from fv.transformer import Windows, action_arrays, predict, train  # noqa: E402
-from scripts.train_simple import TARGETS, bucket, fit  # noqa: E402
+from football_value import evaluate as ev  # noqa: E402
+from football_value.features import COLUMNS, state_features  # noqa: E402
+from football_value.transformer import Windows, action_arrays, predict, train  # noqa: E402
+from scripts.train_xgboost import TARGETS, bucket, fit  # noqa: E402
 
-OUT = Path("results/phase3_metrics.json")
+OUT = Path("results/metrics/transformer.json")
 
 
 def load(data, limit):
@@ -76,11 +76,11 @@ def main():
     say(f"device {device}, {len(fit_rows):,} training actions, {len(val_rows):,} validation actions")
 
     preds = {}
-    old = xgb.Booster(); old.load_model("models/simple_scores.ubj")
+    old = xgb.Booster(); old.load_model("models/xgboost_scores.ubj")
     cols = [names.index(n) for n in old.feature_names]
     p = []
     for t in TARGETS:
-        b = xgb.Booster(); b.load_model(f"models/simple_{t}.ubj")
+        b = xgb.Booster(); b.load_model(f"models/xgboost_{t}.ubj")
         p.append(b.inplace_predict(X[val_rows][:, cols]))
     preds["XGBoost, 3 actions"] = np.column_stack(p)
     p = []

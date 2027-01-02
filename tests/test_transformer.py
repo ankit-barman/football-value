@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
-from fv.transformer import Storyteller, Windows, action_arrays  # noqa: E402
+from football_value.transformer import Storyteller, Windows, action_arrays  # noqa: E402
 from test_model_parts import match  # noqa: E402
 
 

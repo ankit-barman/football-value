@@ -1,7 +1,7 @@
 import pandas as pd
 
-from fv.actions import add_labels, to_actions, to_frames
-from fv.splits import split_of
+from football_value.actions import add_labels, to_actions, to_frames
+from football_value.splits import split_of
 
 
 def table(rows):

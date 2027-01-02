@@ -12,10 +12,10 @@ import pandas as pd
 import xgboost as xgb
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fv.features import COLUMNS, state_features  # noqa: E402
-from fv.minutes import minutes_played  # noqa: E402
-from fv.source import fetch  # noqa: E402
-from fv.values import action_values, restart_rates  # noqa: E402
+from football_value.features import COLUMNS, state_features  # noqa: E402
+from football_value.minutes import minutes_played  # noqa: E402
+from football_value.source import fetch  # noqa: E402
+from football_value.values import action_values, restart_rates  # noqa: E402
 
 LEAGUE, MIN_MINUTES = "2_27", 1500
 
@@ -33,7 +33,7 @@ def value_league(data):
     X, _, _ = state_features(a[COLUMNS], 0, 0)
     p = {}
     for t in ("scores", "concedes"):
-        b = xgb.Booster(); b.load_model(f"models/rating_{t}.ubj")
+        b = xgb.Booster(); b.load_model(f"models/player_rating_{t}.ubj")
         p[t] = b.inplace_predict(X)
     a["p_score"], a["p_concede"] = p["scores"], p["concedes"]
     a["attack"], a["defence"] = action_values(a, p["scores"], p["concedes"], rates)
@@ -62,14 +62,14 @@ def main():
         t[c + "_per90"] = t[c] / t.minutes * 90
     t = t[t.minutes >= MIN_MINUTES].sort_values("value_per90", ascending=False).round(3)
     t["goals"] = t.goals.astype(int); t["minutes"] = t.minutes.round().astype(int)
-    t.to_csv("results/player_values_pl_2015_16.csv", index=False)
+    t.to_csv("results/tables/player_values_pl_2015_16.csv", index=False)
 
     by_type = a.groupby("type").agg(actions=("value", "size"), average=("value", "mean"))
     by_type["success"] = a[a.success].groupby("type")["value"].mean()
     by_type["failure"] = a[~a.success].groupby("type")["value"].mean()
     passes = a[a.type.isin(["pass", "cross"]) & a.success & (a.subtype == "Open Play")].nlargest(8, "value")
     names = m.set_index("match_id")
-    Path("results/phase2_values.json").write_text(json.dumps({
+    Path("results/metrics/action_values.json").write_text(json.dumps({
         "restart_rates": rates.round(4).to_dict("index"), "by_type": by_type.round(5).to_dict("index"),
         "players": len(t), "goal_rank_correlation": float(t.value_per90.corr(t.goals_per90, method="spearman")),
         "best_passes": [{"match": f"{names.home[r.match_id]} {names.home_score[r.match_id]}-{names.away_score[r.match_id]} {names.away[r.match_id]}",

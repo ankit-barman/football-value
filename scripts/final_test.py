@@ -1,4 +1,4 @@
-"""Phase 5: the final test, as fixed in TEST_PLAN.md.
+"""Phase 5: the final test, as fixed in docs/test_plan.md.
 
     python scripts/final_test.py --rehearse       # practice matches, to find mistakes
     python scripts/final_test.py --open-locked    # the real test, once
@@ -19,14 +19,14 @@ import torch
 import xgboost as xgb
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fv import evaluate as ev  # noqa: E402
-from fv import graph, transformer  # noqa: E402
-from fv.features import COLUMNS, POSITION_NAMES, state_features  # noqa: E402
-from fv.splits import LOCKED  # noqa: E402
-from scripts.train_graph import adjust_model, margin_of, read  # noqa: E402
-from scripts.train_simple import TARGETS, bucket, fit  # noqa: E402
+from football_value import evaluate as ev  # noqa: E402
+from football_value import graph, transformer  # noqa: E402
+from football_value.features import COLUMNS, POSITION_NAMES, state_features  # noqa: E402
+from football_value.splits import LOCKED  # noqa: E402
+from scripts.train_graph_network import adjust_model, margin_of, read  # noqa: E402
+from scripts.train_xgboost import TARGETS, bucket, fit  # noqa: E402
 
-OUT = Path("results/phase5_metrics.json")
+OUT = Path("results/metrics/final_test.json")
 BIAS_DRAWS = 5
 TRANSFORMER_RUNS, GRAPH_RUNS = 3, 2
 
@@ -106,7 +106,7 @@ def main():
     ball = boosters(X[:, place], Y, ["end_x_0", "end_y_0"], ["q", "q"], play, tune, device.type)
     simple = []
     for t in TARGETS:
-        b = xgb.Booster(); b.load_model(f"models/simple_{t}.ubj")
+        b = xgb.Booster(); b.load_model(f"models/xgboost_{t}.ubj")
         assert b.feature_names == names
         simple.append(b)
     say("ball position and simple models ready")
@@ -229,7 +229,7 @@ def main():
         out["honest"][t]["bins"] = [r6((b["predicted"], b["actual"], b["rows"]))
                                     for b in ev.calibration(y[:, i], every["Simple model"][:, i])]
     text = json.dumps(out, separators=(",", ":"))
-    target = OUT if a.open_locked else Path("results/phase5_rehearsal.json")
+    target = OUT if a.open_locked else Path("results/metrics/final_test_rehearsal.json")
     target.parent.mkdir(exist_ok=True)
     target.write_text(text)
     say("done")

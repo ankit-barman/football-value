@@ -13,7 +13,7 @@ import pandas as pd
 from scipy.ndimage import gaussian_filter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fv import stories  # noqa: E402
+from football_value import stories  # noqa: E402
 from value_players import value_league  # noqa: E402
 
 LEAGUES = {"Premier League": "2_27", "La Liga": "11_27", "Serie A": "12_27", "Ligue 1": "7_27"}
@@ -99,18 +99,66 @@ def league_stories(data):
     st = pd.DataFrame({t: a[a.type == t].groupby("league").size() / n for t in ("foul", "dribble")}).round(1)
     out["styles"] = st.to_dict("index"); fo = st.foul.sort_values(ascending=False)
     save(stories.rows(list(fo.index), fo.tolist(), "Serie A had the most fouls, the Premier League the fewest", "Fouls per match, 2015/16.", lambda v: f"{v:.0f}", {0}), "data_fouls")
+    # after scoring
+    e = a.groupby(["match_id", "period"]).time_s.max()
+    time, conceded = np.zeros(3), np.zeros(3)
+    for (mid, p), k in g.sort_values("time_s").groupby(["match_id", "period"]):
+        ts, home = k.time_s.to_numpy(), k.home_goal.to_numpy()
+        for i, t0 in enumerate(ts):
+            last = i + 1 == len(ts); stop = e[(mid, p)] if last else ts[i + 1]
+            for j, (lo, hi) in enumerate(((0, 5), (5, 10), (10, 15))):
+                time[j] += max(0, min(t0 + 60 * hi, stop) - (t0 + 60 * lo)) / 60
+                conceded[j] += not last and lo * 60 < stop - t0 <= hi * 60 and home[i + 1] != home[i]
+    rate = conceded / time * 90
+    out["after_scoring"] = {"conceded_per_90": rate.round(3).tolist(), "goals": conceded.astype(int).tolist(), "minutes": time.round().tolist()}
+    save(stories.columns(["First 5 minutes", "5 to 10 minutes", "10 to 15 minutes"], rate.tolist(), "You are not at your weakest after scoring",
+                         "How often the team that just scored concedes next, as goals per 90 minutes,\nby time since its goal.", lambda v: f"{v:.2f}", {0}), "data_after_scoring")
+
+    # headers against feet, pressure
+    d = np.hypot(105 - s.x, 34 - s.y); band = pd.cut(d, [0, 6, 9, 12, 16], labels=["Under 6 m", "6 to 9 m", "9 to 12 m", "12 to 16 m"])
+    h = s.groupby([band, np.where(s.body == "Head", "Head", "Foot")], observed=True).success.agg(["mean", "size"]).unstack()
+    out["headers"] = {k: {"foot": round(v[("mean", "Foot")], 4), "head": round(v[("mean", "Head")], 4)} for k, v in h.iterrows()}
+    save(stories.pairs(list(h.index), h["mean"]["Foot"].tolist(), h["mean"]["Head"].tolist(), ("Foot", "Header"), "A header is a much harder chance",
+                       "Shots that become goals, by distance from the middle of the goal. Penalties left out."), "data_headers")
+    o = a[(a.type == "pass") & (a.subtype == "Open Play")]
+    band = pd.cut(np.hypot(o.end_x - o.x, o.end_y - o.y), [0, 10, 20, 30, 40, 200], labels=["Under 10 m", "10 to 20 m", "20 to 30 m", "30 to 40 m", "Over 40 m"])
+    q = o.groupby([band, o.under_pressure.astype(bool)], observed=True).success.mean().unstack()
+    out["pressure"] = {k: {"free": round(v[False], 4), "pressed": round(v[True], 4)} for k, v in q.iterrows()}
+    save(stories.pairs(list(q.index), q[False].tolist(), q[True].tolist(), ("Free", "Under pressure"), "Pressure costs about one pass in eight",
+                       "Passes that reach a teammate, by length of the pass."), "data_pressure")
+
+    # share of the ball against points
+    t = a[a.type.isin(["pass", "cross"]) & a.success].groupby(["match_id", "team_id"]).size().rename("n").reset_index()
+    t["share"] = t.n / t.groupby("match_id").n.transform("sum"); t = t.merge(m, on="match_id")
+    at_home = t.team_id == t.home_id; t["team"] = np.where(at_home, t.home, t.away)
+    margin = np.where(at_home, t.home_score - t.away_score, t.away_score - t.home_score)
+    t["points"] = np.select([margin > 0, margin == 0], [3, 1], 0)
+    t = t.groupby(["competition", "team"]).agg(share=("share", "mean"), points=("points", "sum")).reset_index()
+    pl = t[t.competition == "Premier League"].set_index("team").sort_values("share", ascending=False)
+    out["leicester"] = {"share": round(pl.share["Leicester City"], 4), "rank": int(pl.index.get_loc("Leicester City")) + 1, "points": int(pl.points["Leicester City"]),
+                        "correlation": {k: round(v.share.corr(v.points), 2) for k, v in t.groupby("competition")}}
+    save(stories.teams(pl), "data_leicester")
+
+    # World Cups
+    allm, cups = pd.read_parquet(data / "matches.parquet"), {}
+    for name, comp, seas in (("Men 2018", "FIFA World Cup", "2018"), ("Men 2022", "FIFA World Cup", "2022"), ("Women 2019", "Women's World Cup", "2019"), ("Women 2023", "Women's World Cup", "2023")):
+        k = allm[(allm.competition == comp) & (allm.season == seas)]
+        c = pd.read_parquet(data / "actions" / f"{k.competition_id.iloc[0]}_{k.season_id.iloc[0]}.parquet"); c = c[c.period < 5]
+        cups[name] = float((c.type == "foul").sum() / (c.groupby(["match_id", "period"]).time_s.agg(np.ptp).sum() / 5400))
+    out["world_cup_fouls_per_90"] = {k: round(v, 2) for k, v in cups.items()}
+    save(stories.rows(list(cups), list(cups.values()), "Women's World Cups have fewer fouls", "Fouls per 90 minutes, both teams together.", lambda v: f"{v:.0f}", {2, 3}), "data_world_cup_fouls")
     return out
 
 
 def player_stories(data):
     a, _, _ = value_league(data)
-    t = pd.read_csv("results/hidden_playmakers.csv").set_index("player")
+    t = pd.read_csv("results/tables/hidden_playmakers.csv").set_index("player")
     move = a[a.success & (a.type.isin(["pass", "carry"])) & ((a.type == "carry") | (a.subtype == "Open Play"))]
     top = lambda p, n, d=move: d[d.player == p].nlargest(n, "value")
     notes = {p: f"{t.goals[p]} goals, {t.assists[p]} assists. Build-up rank {t.build_up_rank[p]}" for p in PLAYERS}
-    save(stories.fingerprints({p: top(p, 30) for p in PLAYERS}, notes), "player_maps")
+    save(stories.fingerprints({p: top(p, 30) for p in PLAYERS}, notes), "players_maps")
     p = "Gareth Barry"
-    save(stories.hero(top(p, 40, move[move.type == "pass"]), t.minutes[p], t.build_up_rank[p], len(t)), "hero")
+    save(stories.hero(top(p, 40, move[move.type == "pass"]), t.minutes[p], t.build_up_rank[p], len(t)), "banner")
     return {p: {k: int(v) for k, v in top(p, 30).type.value_counts().items()} for p in PLAYERS}
 
 
@@ -118,7 +166,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--data", default="data")
     data = Path(ap.parse_args().data)
     out = league_stories(data); out["top_30_moves"] = player_stories(data)
-    Path("results/data_stories.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    Path("results/metrics/data_stories.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     print(json.dumps(out, indent=1, ensure_ascii=False))
 
 

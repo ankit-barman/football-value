@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fv.plot import draw_action  # noqa: E402
+from football_value.plot import draw_action  # noqa: E402
 
 MATCH, ACTION, KEY = 3869685, 568, "43_106"
 

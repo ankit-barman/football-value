@@ -1,7 +1,7 @@
 # Findings: the playmakers nobody counts
 
-The short version, without the maths. The full tests are in [MODEL_TESTS.md](MODEL_TESTS.md),
-and what the data says about football in general is in [DATA_STORIES.md](DATA_STORIES.md).
+The short version, without the maths. The full tests are in [model_tests.md](model_tests.md),
+and what the data says about football in general is in [data_stories.md](data_stories.md).
 
 ## 1. Gareth Barry: 0 goals, 0 assists, top 10
 
@@ -9,7 +9,7 @@ Going by goals and assists, Gareth Barry did nothing for Everton's attack in 201
 ranks him **10th of 247** Premier League players for build-up play. Most of his value came from
 passing.
 
-![Hidden playmakers](results/figures/hidden_playmakers.png)
+![Hidden playmakers](../results/figures/players_hidden.png)
 
 Build-up play here means everything except shots: passes, runs with the ball, tackles and so on.
 Each player below is in the top 20 for it, yet sits at least 20 places lower for goals and assists.
@@ -29,12 +29,12 @@ Each player below is in the top 20 for it, yet sits at least 20 places lower for
 | **Wes Hoolahan** | Norwich | 4 | 7 | 28 | **8** |
 
 Ranks are per 90 minutes, for players with at least 1,500 minutes. Equal scores share a rank.
-Full table: [`hidden_playmakers.csv`](results/hidden_playmakers.csv).
+Full table: [`hidden_playmakers.csv`](../results/tables/hidden_playmakers.csv).
 
 **Each one does it differently.** Barry and Fàbregas do it almost only with passes. More than half of
 Hazard's best moves are runs with the ball.
 
-![Player maps](results/figures/player_maps.png)
+![Player maps](../results/figures/players_maps.png)
 
 **Three things stand out:**
 
@@ -46,7 +46,7 @@ Hazard's best moves are runs with the ball.
 
 ## 2. A brilliant pass that everyone forgot
 
-![Fàbregas pass](results/figures/hidden_pass.png)
+![Fàbregas pass](../results/figures/players_hidden_pass.png)
 
 Chelsea against Aston Villa, 59th minute. Cesc Fàbregas finds Diego Costa in the box, and the
 chance of a goal jumps from **6% to 29%**. Costa doesn't score.
@@ -55,7 +55,7 @@ No goal means no assist, so goals and assists record nothing. My model gives Fà
 
 ## 3. The best overall: Riyad Mahrez
 
-![Players](results/figures/players.png)
+![Players](../results/figures/players_top_12.png)
 
 Add the shots back in and Mahrez comes first, in the season Leicester won the league. The model
 never saw a Premier League match from that season while it was learning.
@@ -72,7 +72,7 @@ I built three kinds of model. The simple one did about as well as the other two.
 
 ## 5. It passed a test I couldn't cheat
 
-I locked 85 matches away, published [the rules](TEST_PLAN.md), then opened them once. The simple
+I locked 85 matches away, published [the rules](test_plan.md), then opened them once. The simple
 model clearly beat one that only knows where the ball is. At Euro 2024 it expected more goals than
 were scored, and that is in the results too.
 
@@ -90,6 +90,6 @@ were scored, and that is in the results too.
 
 ## Data source
 
-<img src="docs/statsbomb-logo.png" alt="StatsBomb" width="320">
+<img src="statsbomb-logo.png" alt="StatsBomb" width="320">
 
 Data: [StatsBomb Open Data](https://github.com/statsbomb/open-data).

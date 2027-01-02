@@ -85,6 +85,80 @@
    "dribble": 30.8
   }
  },
+ "after_scoring": {
+  "conceded_per_90": [
+   0.886,
+   1.309,
+   1.243
+  ],
+  "goals": [
+   177,
+   199,
+   140
+  ],
+  "minutes": [
+   17983.0,
+   13684.0,
+   10133.0
+  ]
+ },
+ "headers": {
+  "Under 6 m": {
+   "foot": 0.4988,
+   "head": 0.2556
+  },
+  "6 to 9 m": {
+   "foot": 0.2888,
+   "head": 0.1155
+  },
+  "9 to 12 m": {
+   "foot": 0.1811,
+   "head": 0.0535
+  },
+  "12 to 16 m": {
+   "foot": 0.12,
+   "head": 0.0241
+  }
+ },
+ "pressure": {
+  "Under 10 m": {
+   "free": 0.8111,
+   "pressed": 0.6853
+  },
+  "10 to 20 m": {
+   "free": 0.8918,
+   "pressed": 0.7644
+  },
+  "20 to 30 m": {
+   "free": 0.8313,
+   "pressed": 0.6914
+  },
+  "30 to 40 m": {
+   "free": 0.6716,
+   "pressed": 0.556
+  },
+  "Over 40 m": {
+   "free": 0.4209,
+   "pressed": 0.3447
+  }
+ },
+ "leicester": {
+  "share": 0.4023,
+  "rank": 18,
+  "points": 81,
+  "correlation": {
+   "La Liga": 0.6,
+   "Ligue 1": 0.63,
+   "Premier League": 0.44,
+   "Serie A": 0.82
+  }
+ },
+ "world_cup_fouls_per_90": {
+  "Men 2018": 26.6,
+  "Men 2022": 24.1,
+  "Women 2019": 20.16,
+  "Women 2023": 19.18
+ },
  "top_30_moves": {
   "Gareth Barry": {
    "pass": 29,

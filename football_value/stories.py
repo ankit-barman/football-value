@@ -103,3 +103,30 @@ def hero(d, minutes, rank, n):
     t(.52, f"{rank}th in the league\nfor build-up play.", 27, fontweight="bold", color=GOLD, linespacing=1.15)
     t(.23, f"Out of {n} players, according to my model.\nThese are his 40 most valuable passes.", 11.5, color="#dce9e2", linespacing=1.5)
     return fig
+
+
+def pairs(labels, first, second, names, title, sub):
+    """Two bars for each label."""
+    fig, ax = plt.subplots(figsize=(8.5, 4.9))
+    top = _head(fig, title, sub); x = np.arange(len(labels))
+    for off, v, c, n in ((-.2, first, SOFT, names[0]), (.2, second, BLUE, names[1])):
+        ax.bar(x + off, v, .37, color=c, label=n)
+        for a, q in zip(x + off, v): ax.text(a, q + .012 * max(first), f"{100 * q:.0f}%", ha="center", va="bottom", fontsize=11.5, fontweight="bold", color=INK)
+    ax.set_xticks(x, labels, fontsize=11); ax.set_yticks([]); ax.spines["left"].set_visible(False); ax.tick_params(length=0)
+    ax.set_ylim(0, 1.1 * max(first)); fig.legend(frameon=False, ncols=2, loc="upper right", bbox_to_anchor=(.985, .995))
+    fig.subplots_adjust(left=.03, right=.97, top=top, bottom=.09); return fig
+
+
+def teams(t):
+    """Share of completed passes against league points."""
+    fig, ax = plt.subplots(figsize=(8.5, 5.6))
+    top = _head(fig, "Leicester won the league without the ball", "Premier League 2015/16. Each dot is a team.")
+    hot = t.index == "Leicester City"
+    ax.scatter(100 * t.share[~hot], t.points[~hot], s=70, color="#aebac5", edgecolor="white", zorder=3)
+    ax.scatter(100 * t.share[hot], t.points[hot], s=140, color=BLUE, edgecolor="white", zorder=4)
+    for n, dx, dy, ha in (("Leicester City", 11, -4, "left"), ("Arsenal", 8, 3, "left"), ("Manchester United", 9, -9, "left"),
+                          ("Chelsea", 9, -4, "left"), ("West Bromwich Albion", 9, -4, "left"), ("Aston Villa", 9, -4, "left")):
+        ax.annotate(n, (100 * t.share[n], t.points[n]), (dx, dy), textcoords="offset points", ha=ha, fontsize=10.5, fontweight="bold" if n.startswith("Lei") else None, color=INK)
+    ax.set_xlim(35, 68); ax.grid(color=GRID, lw=.8); ax.set_axisbelow(True)
+    ax.set_xlabel("Share of a match's completed passes (%)"); ax.set_ylabel("Points")
+    fig.subplots_adjust(left=.09, right=.97, top=top, bottom=.12); return fig

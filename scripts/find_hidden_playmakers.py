@@ -1,6 +1,6 @@
 """Who moves their team towards goal without it showing in goals or assists?
 
-Premier League 2015/16. Needs results/player_values_pl_2015_16.csv from value_players.py.
+Premier League 2015/16. Needs results/tables/player_values_pl_2015_16.csv from value_players.py.
 """
 import argparse
 import sys
@@ -11,9 +11,9 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fv import charts  # noqa: E402
-from fv.minutes import minutes_played  # noqa: E402
-from fv.source import fetch  # noqa: E402
+from football_value import charts  # noqa: E402
+from football_value.minutes import minutes_played  # noqa: E402
+from football_value.source import fetch  # noqa: E402
 from value_players import value_league  # noqa: E402
 
 TOP = 20                    # "hidden" players must be in the top 20 for build-up play
@@ -53,7 +53,7 @@ def main():
     assists = pd.Series([p for r in rows for p in r[0]]).value_counts()
     minutes = pd.DataFrame([x for r in rows for x in r[1]], columns=["match_id", "player_id", "minutes"])
 
-    t = pd.read_csv("results/player_values_pl_2015_16.csv")
+    t = pd.read_csv("results/tables/player_values_pl_2015_16.csv")
     t["player_id"] = t.player.map(a.drop_duplicates("player").set_index("player").player_id)
     t["assists"] = t.player_id.map(assists).fillna(0).astype(int)
     open_play = a[(a.type != "shot") & ~a.subtype.isin(RESTARTS)].groupby("player_id").value.sum()
@@ -67,15 +67,15 @@ def main():
     cols = ["player", "team", "minutes", "goals", "assists", "build_up_per90", "goals_assists_per90",
             "build_up_rank", "open_play_rank", "goals_assists_rank", "places_hidden", "hidden"]
     t = t.sort_values("build_up_per90", ascending=False)
-    t[cols].to_csv("results/hidden_playmakers.csv", index=False)
+    t[cols].to_csv("results/tables/hidden_playmakers.csv", index=False)
     print(t[t.hidden].sort_values("places_hidden", ascending=False)[cols].to_string(index=False))
     print(f"Season halves agree: correlation {stability(a, minutes, t.player_id):.2f}")
 
-    charts.hidden(t).savefig("results/figures/hidden_playmakers.png", dpi=150)
+    charts.hidden(t).savefig("results/figures/players_hidden.png", dpi=150)
     g = a[a.match_id == MOVE[0]].sort_values("action_id")
     i = int(np.flatnonzero(g.action_id == MOVE[1])[0])
     print(g.iloc[i - 4:i + 7][["time_s", "team_id", "player", "type", "success", "x", "y", "end_x", "end_y", "p_score", "value", "scores"]].to_string())
-    charts.move(g.iloc[i - 1], g.iloc[i]).savefig("results/figures/hidden_pass.png", dpi=150)
+    charts.move(g.iloc[i - 1], g.iloc[i]).savefig("results/figures/players_hidden_pass.png", dpi=150)
 
 
 if __name__ == "__main__":
