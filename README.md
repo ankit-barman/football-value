@@ -3,7 +3,7 @@
 **Gareth Barry played 2,971 minutes in the 2015/16 Premier League. 0 goals. 0 assists.
 My model ranks him 10th of 247 players for build-up play.**
 
-Goals and assists only count the end of a move. I trained a model on almost 4,000 matches to
+Goals and assists only count the end of a move. I trained a model on about 3,000 other matches to
 score *every* pass, run and tackle by one question: did it bring a goal closer?
 
 ![Hidden playmakers](results/figures/hidden_playmakers.png)
