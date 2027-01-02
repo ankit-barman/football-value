@@ -19,8 +19,8 @@ Data: **StatsBomb** ([credit](#credit))
 | 2 | Simple model: XGBoost on the last three actions | Done |
 | 3 | Transformer on longer action sequences: [tied with XGBoost](FINDINGS.md#6-the-transformer-did-not-beat-the-simple-model) | Done |
 | 4 | Graph neural network on player positions: [a small gain, matched by simple counts](FINDINGS.md#7-player-positions-help-a-little-and-simple-counts-do-as-well-as-the-graph-network) | Done |
-| 5 | Final test on locked matches, and club vs international bias test: [the plan, fixed in advance](TEST_PLAN.md) | In progress |
-| 6 | Match viewer app | Planned |
+| 5 | Final test on locked matches, and club vs international bias test: [passed](FINDINGS.md#8-the-final-test-the-simple-model-holds-up), following [a plan published in advance](TEST_PLAN.md) | Done |
+| 6 | Match viewer app | Next |
 
 ## Run it without Colab
 
@@ -49,7 +49,7 @@ python scripts/final_test.py --rehearse  # Phase 5 on practice matches
 | `scripts/` | The steps above |
 | `results/` | Metrics, player table and charts |
 | `models/` | Trained models |
-| `notebooks/` | Phases 1 and 2 in one notebook and Phase 3 in another, with Google Colab outputs. The Phase 4 notebook is for Kaggle and has no saved outputs |
+| `notebooks/` | Phases 1 and 2 in one notebook and Phase 3 in another, with Google Colab outputs. The Phase 4 and 5 notebooks are for Kaggle and have no saved outputs |
 | `docs/` | Illustrated project plan |
 
 The Phase 2 files in `results/` and `models/` come from the development machine run. The notebook
@@ -57,7 +57,8 @@ shows the Colab run. [FINDINGS.md](FINDINGS.md) compares the two.
 
 ## Rules that keep the results honest
 
-- Euro 2024 and Bundesliga 2023/24 are locked until Phase 5. Nothing here has used them.
+- Euro 2024 and Bundesliga 2023/24 were locked until Phase 5, then used once. The plan was
+  published first.
 - Matches are split whole, so one match is never in both training and validation.
 - Players are rated by a model that never saw their league season.
 - Goals themselves are left out of the scoring, because predicting them would be trivial.

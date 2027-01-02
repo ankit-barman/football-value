@@ -1,9 +1,10 @@
 # Findings so far
 
-Phases 2 to 4, January 2027. Phase 2 was run in full twice, on Google Colab and on a
+Phases 2 to 5, January 2027. Phase 2 was run in full twice, on Google Colab and on a
 development machine. Phase 3 was run once, on a Colab GPU. Phase 4's final run was on a
 Kaggle GPU. Small differences between runs are normal. The locked test matches
-(Euro 2024, Bundesliga 2023/24) have not been used.
+(Euro 2024, Bundesliga 2023/24) were used once, for section 8. Sections 1 to 7 were written
+before that.
 
 ## 1. The model's percentages can be trusted
 
@@ -54,7 +55,7 @@ of his value comes before the shot. Full table: `results/player_values_pl_2015_1
 ## 5. Club and international football: a small gap
 
 For scoring, the improvement was about 13% on club matches and 12% on international matches.
-Most training data is club football, which may be the reason. Phase 5 tests this properly.
+Most training data is club football, which may be the reason. Section 8 tests this properly.
 
 ## 6. The transformer did not beat the simple model
 
@@ -126,7 +127,65 @@ In the first attempt every model learned directly from goals, and none added any
 (`results/phase4_first_attempt.json`). Goals are too rare for 335 matches to teach a network
 much. In the second, models learned from how promising the situation was three actions later
 (`outlook` in `fv/values.py`) and were still judged on real goals. The change was made after
-seeing the first results on the same matches, so the locked test in Phase 5 is the fair check.
+seeing the first results on the same matches, so the locked test in section 8 is the fair check.
+
+## 8. The final test: the simple model holds up
+
+The 85 locked matches were opened once, on 2 January 2027. [The plan](TEST_PLAN.md) and the
+code were published first, and the run used that exact version (commit `3533a6f`). No model
+was changed afterwards.
+
+### The main question: passed
+
+**The simple model works on matches it had never seen.** Its loss for scoring is 4.1% lower
+than the ball position model's (95% interval 3.2% to 5.1%). It won on both sets of matches.
+
+| Better than guessing | Practice matches | Final test |
+|---|---|---|
+| Ball position, scoring | 8.0% | 8.1% |
+| Simple model, scoring | 13.0% | 11.9% |
+| Simple model, conceding | 13.5% | 17.1% |
+
+### The other questions
+
+![Final test](results/figures/phase5_final_test.png)
+
+| Question | Scoring | Conceding |
+|---|---|---|
+| Are the percentages honest? Actual divided by predicted | **Yes**, 0.90 (0.80 to 1.01) | **Yes**, 0.92 (0.78 to 1.06) |
+| Is the transformer better than the simple model? | Not settled, 0.11% (-0.31% to 0.56%) | Not settled, -0.06% (-0.74% to 0.64%) |
+| Do position counts help? | Not settled, 0.11% (-0.02% to 0.24%) | Not settled, 0.18% (-0.04% to 0.43%) |
+| Does the graph network help? | Not settled, 0.13% (-0.04% to 0.31%) | **Yes**, just, 0.44% (0.002% to 0.88%) |
+| Do counts and graph together help? | **Yes**, 0.17% (0.03% to 0.31%) | **Yes**, 0.34% (0.02% to 0.67%) |
+| Is the graph network better than counts? | Not settled, 0.02% (-0.12% to 0.17%) | Not settled, 0.25% (-0.01% to 0.53%) |
+
+- **The percentages were too high for Euro 2024.** They pass over all 85 matches, but only
+  narrowly for scoring. At the Euros, goals came at 0.84 of the predicted rate for scoring
+  (0.70 to 0.98) and 0.80 for conceding (0.63 to 0.97). The Bundesliga was close to 1.
+- **The small gain from positions showed up again.** Every position method pointed the same way
+  as in Phase 4, and the gain from using both for scoring was the same size, 0.17%.
+- **The transformer question is still open,** as the plan expected. 85 matches are too few to
+  settle a gain this small.
+
+### Club or international training
+
+Each version learned from 244 men's matches. The table shows the gain from learning on the
+same kind of football as the test.
+
+| Tested on | Scoring | Conceding |
+|---|---|---|
+| Euro 2024 | Not settled, -0.26% (-0.87% to 0.39%) | **Yes**, 1.39% (0.44% to 2.45%) |
+| Bundesliga | **Yes**, 0.93% (0.26% to 1.63%) | Not settled, -0.27% (-1.67% to 1.02%) |
+
+There is some evidence that the kind of football matters, in two of the four comparisons. The
+version trained on all 3,300 matches beat both, so more data helped more than matching the
+style.
+
+### How far to trust this
+
+Only the main question was planned as the main test. With this many other comparisons, one or
+two narrow "yes" answers could be luck. Every Bundesliga match involves Leverkusen, and both
+sets are men's football.
 
 ## Limits
 
