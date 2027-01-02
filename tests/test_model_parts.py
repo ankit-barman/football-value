@@ -3,7 +3,7 @@ import pandas as pd
 
 from fv.features import position_features, state_features
 from fv.minutes import minutes_played
-from fv.values import action_values
+from fv.values import action_values, outlook
 
 
 def match(rows):
@@ -49,3 +49,12 @@ def test_minutes_with_substitution():
                player={"id": 1}, substitution={"replacement": {"id": 2, "name": "Two"}}),
           dict(type={"name": "Half End"}, minute=94, second=0, period=2, team=t)]
     assert minutes_played(ev) == [(1, "One", "A", 60.0), (2, "Two", "A", 34.0)]
+
+
+def test_outlook_looks_ahead_turns_round_and_stops_at_goals():
+    a = match([(True, "pass", True, 20, False), (False, "tackle", True, 50, False), (True, "pass", True, 50, False),
+               (True, "shot", True, 95, True), (False, "pass", True, 50, False)])
+    o = outlook(a, np.array([.1, .2, .3, .4, .5]), np.array([.01, .02, .03, .04, .05]), ahead=1)
+    assert np.allclose(o[0], [.02, .2])      # next action is the opponent's
+    assert np.allclose(o[2], [1, 0]) and np.allclose(o[3], [1, 0])
+    assert np.allclose(o[4], [0, 0])         # nothing follows
