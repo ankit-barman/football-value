@@ -5,6 +5,10 @@
 **Goals and assists only count the end of a move. I built a model that scores *every* pass, run and
 tackle by one question: did it bring a goal closer?**
 
+## [Try the app →](https://ankit-barman.github.io/football-value/app/)
+
+Search 247 players and see their most dangerous passes and runs on a pitch.
+
 **[The findings](docs/findings.md)** · **[12 stories from the data](docs/data_stories.md)** ·
 **[How I tested it](docs/model_tests.md)** · **[Run it](notebooks/1_data_and_xgboost.ipynb)**
 
@@ -83,8 +87,6 @@ It cannot tell you who will win a match, and it is unfair to defenders and some 
 Every test, with its uncertainty and what did not work: [docs/model_tests.md](docs/model_tests.md).
 To run it, open [notebooks/1_data_and_xgboost.ipynb](notebooks/1_data_and_xgboost.ipynb) in Google Colab.
 
-**Next:** an app to explore any player's best moves.
-
 <details>
 <summary><b>Run it yourself, and how the code is organised</b></summary>
 
@@ -99,6 +101,7 @@ python scripts/train_xgboost.py      # trains and tests the models
 python scripts/value_players.py      # values the Premier League 2015/16
 python scripts/find_hidden_playmakers.py  # finds the hidden playmakers
 python scripts/explore_data.py           # draws the data stories
+python scripts/build_app_data.py         # prepares the data for the app
 python scripts/train_transformer.py  # Phase 3, needs a GPU
 python scripts/train_graph_network.py  # Phase 4, needs a GPU
 python scripts/final_test.py --rehearse  # Phase 5 on practice matches
@@ -116,6 +119,7 @@ results/
   tables/         player rankings, as CSV
 models/           trained XGBoost models
 docs/             findings, data stories, model tests, test plan, project plan
+app/              the web app, one page and its data
 tests/            checks for the logic
 ```
 
