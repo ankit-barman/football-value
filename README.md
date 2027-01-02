@@ -19,7 +19,7 @@ Data: **StatsBomb** ([credit](#credit))
 | 2 | Simple model: XGBoost on the last three actions | Done |
 | 3 | Transformer on longer action sequences: [tied with XGBoost](FINDINGS.md#6-the-transformer-did-not-beat-the-simple-model) | Done |
 | 4 | Graph neural network on player positions: [a small gain, matched by simple counts](FINDINGS.md#7-player-positions-help-a-little-and-simple-counts-do-as-well-as-the-graph-network) | Done |
-| 5 | Final test on locked matches, and club vs international bias test | Next |
+| 5 | Final test on locked matches, and club vs international bias test: [the plan, fixed in advance](TEST_PLAN.md) | In progress |
 | 6 | Match viewer app | Planned |
 
 ## Run it without Colab
@@ -33,6 +33,7 @@ python scripts/train_simple.py       # trains and tests the models
 python scripts/value_players.py      # values the Premier League 2015/16
 python scripts/train_transformer.py  # Phase 3, needs a GPU
 python scripts/train_graph.py        # Phase 4, needs a GPU
+python scripts/final_test.py --rehearse  # Phase 5 on practice matches
 ```
 
 ## How it is organised
