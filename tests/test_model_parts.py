@@ -1,9 +1,9 @@
 import numpy as np
 import pandas as pd
 
-from fv.features import position_features, state_features
-from fv.minutes import minutes_played
-from fv.values import action_values, outlook
+from football_value.features import position_features, state_features
+from football_value.minutes import minutes_played
+from football_value.values import action_values, outlook
 
 
 def match(rows):

@@ -1,6 +1,6 @@
 import numpy as np
 
-from fv.evaluate import actual_over_predicted, paired_bootstrap, row_loss
+from football_value.evaluate import actual_over_predicted, paired_bootstrap, row_loss
 
 
 def data():

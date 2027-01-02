@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 torch = pytest.importorskip("torch")
-from fv.graph import MapReader, Snapshots, area_share, snapshot_arrays  # noqa: E402
+from football_value.graph import MapReader, Snapshots, area_share, snapshot_arrays  # noqa: E402
 from test_model_parts import match  # noqa: E402
 
 PLAYERS = pd.DataFrame(
