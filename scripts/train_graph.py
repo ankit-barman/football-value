@@ -67,15 +67,25 @@ def read(data, m, short=None):
     return X, k, names, kinds, np.concatenate(facts), np.concatenate(later), {n: np.concatenate([q[n] for q in snaps]) for n in snaps[0]}
 
 
-def adjust(X, y, margin, names, kinds, fit_rows, tune_rows, test_rows, device):
-    """XGBoost that starts from the action model's prediction."""
-    def d(r, ref=None):
-        return xgb.QuantileDMatrix(X[r], y[r], base_margin=margin[r], feature_names=names, feature_types=kinds,
+def margin_of(models, X):
+    """The action model's predictions as log odds, one column per target."""
+    return np.column_stack([b.inplace_predict(X, predict_type="margin") for b in models])
+
+
+def adjust_model(X, y, margin, names, kinds, fit_rows, tune_rows, device):
+    """XGBoost that starts from the action model's prediction. Returns a predict function."""
+    def d(Z, lab, base, ref=None):
+        return xgb.QuantileDMatrix(Z, lab, base_margin=base, feature_names=names, feature_types=kinds,
                                    enable_categorical=True, max_bin=PARAMS["max_bin"], ref=ref)
-    a = d(fit_rows)
+    a = d(X[fit_rows], y[fit_rows], margin[fit_rows])
     b = xgb.train(dict(PARAMS, device=device, eta=.05, max_depth=5), a, 400,
-                  evals=[(d(tune_rows, a), "tune")], early_stopping_rounds=25, verbose_eval=False)
-    return b.predict(d(test_rows, a), iteration_range=(0, b.best_iteration + 1))
+                  evals=[(d(X[tune_rows], y[tune_rows], margin[tune_rows], a), "tune")],
+                  early_stopping_rounds=25, verbose_eval=False)
+    return lambda Z, base: b.predict(d(Z, None, base, a), iteration_range=(0, b.best_iteration + 1))
+
+
+def adjust(X, y, margin, names, kinds, fit_rows, tune_rows, test_rows, device):
+    return adjust_model(X, y, margin, names, kinds, fit_rows, tune_rows, device)(X[test_rows], margin[test_rows])
 
 
 def main():
@@ -125,7 +135,7 @@ def main():
 
     X, k, names, kinds, facts, goal, arr = read(data, with360, short)
     arr["y"] = goal                                  # what the models learn from
-    margin = np.column_stack([b.inplace_predict(X, predict_type="margin") for b in action_models])
+    margin = margin_of(action_models, X)
     Y, match, intl = k[list(TARGETS)].to_numpy(), k.match_id.to_numpy(), k.international.to_numpy(bool)
     u = np.unique(match)
     fold, inner = (k.match_id.map(dict(zip(u, bucket(u, n, s)))).to_numpy() for n, s in ((5, "fold"), (8, "inner")))
