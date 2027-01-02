@@ -31,3 +31,12 @@ def paired_bootstrap(match, loss_a, loss_b, reps=2000, seed=0):
 def row_loss(y, p):
     p = np.clip(p, 1e-7, 1 - 1e-7)
     return -np.where(y, np.log(p), np.log(1 - p))
+
+
+def actual_over_predicted(match, y, p, reps=2000, seed=0):
+    """Goals that happened divided by goals predicted, with a 95% interval over matches."""
+    u, inv = np.unique(match, return_inverse=True)
+    a, e = np.bincount(inv, y), np.bincount(inv, p)
+    pick = np.random.default_rng(seed).integers(0, len(u), (reps, len(u)))
+    q = np.quantile(a[pick].sum(1) / e[pick].sum(1), [.025, .975])
+    return float(a.sum() / e.sum()), float(q[0]), float(q[1])
