@@ -118,7 +118,7 @@ results/
   metrics/        every score, as JSON
   tables/         player rankings, as CSV
 models/           trained XGBoost models
-docs/             findings, data stories, model tests, test plan, project plan
+docs/             findings, data stories, model tests, test plan
 app/              the web app, one page and its data
 tests/            checks for the logic
 ```
