@@ -120,3 +120,30 @@ def position_gain(metrics):
     fig.text(.01, 1 - .45 / h, f"{metrics['matches']} matches, five folds, 95% intervals. Blue uses the graph network. "
              "Crossing zero means unproven", color=MUTED, fontsize=10, va="top")
     fig.tight_layout(rect=(0, 0, 1, 1 - .7 / h)); return fig
+
+
+def final_test(metrics):
+    """Phase 5: the questions that the locked matches were asked."""
+    c, h = metrics["compare"], 4.9
+    fig, axes = plt.subplots(1, 2, figsize=(11, h), gridspec_kw={"width_ratios": [1.15, 1]})
+    left = [("Transformer\nvs simple model", "Transformer > Simple model", "all"),
+            ("Position counts\nvs action model", "Position counts > Action model", "all"),
+            ("Graph network\nvs action model", "Graph network > Action model", "all"),
+            ("Counts and graph\nvs action model", "Counts and graph > Action model", "all")]
+    right = [("Euro 2024: learned\nfrom international", "Learned from international > Learned from club", "international"),
+             ("Bundesliga: learned\nfrom club", "Learned from club > Learned from international", "club")]
+    for ax, rows, title in ((axes[0], left, "Better models?"), (axes[1], right, "Better on its own kind of football?")):
+        ax.axvline(0, color="#c2c2c2", lw=1.2)
+        for i, (_, key, part) in enumerate(rows):
+            for off, t, colour, label in ((-.13, "scores", BLUE, "Scoring"), (.13, "concedes", ORANGE, "Conceding")):
+                v, lo, hi = (100 * q for q in c[key][t][part])
+                ax.plot([lo, hi], [i + off] * 2, color=colour, lw=2, label=label if i == 0 else None)
+                ax.plot(v, i + off, "o", color=colour, ms=9, mec="white", mew=1.5)
+        ax.set_yticks(range(len(rows)), [r[0] for r in rows]); ax.set_ylim(len(rows) - .5, -.5)
+        ax.tick_params(axis="y", length=0); ax.grid(axis="x", color=GRID, lw=.8); ax.set_axisbelow(True)
+        ax.set_xlabel("Reduction in log loss (%)"); ax.set_title(title, loc="left", fontsize=12)
+    fig.suptitle("The final test on 85 locked matches", x=.01, y=1 - .1 / h, va="top", ha="left", fontsize=14, fontweight="bold")
+    fig.text(.01, 1 - .45 / h, "95% intervals. Crossing zero means not settled", color=MUTED, fontsize=10, va="top")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, ncols=2, loc="upper right", bbox_to_anchor=(.995, 1 - .05 / h))
+    fig.tight_layout(rect=(0, 0, 1, 1 - .7 / h)); return fig
