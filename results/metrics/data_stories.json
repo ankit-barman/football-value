@@ -1,0 +1,180 @@
+{
+ "matches": 1517,
+ "actions": 2561477,
+ "goals": 3997,
+ "danger": {
+  "own half": 0.0053,
+  "halfway": 0.007,
+  "outside the box": 0.0247,
+  "near the spot": 0.169,
+  "wide": 0.0237
+ },
+ "long_shots": {
+  "shots": 37488,
+  "share_of_shots": 0.3964735381988903,
+  "share_of_goals": 0.1339310731297282,
+  "scored_outside": 0.032160398304514566,
+  "scored_inside": 0.13661878453038673
+ },
+ "goals_by_time": {
+  "0–15": 518,
+  "15–30": 579,
+  "30–45": 601,
+  "45–60": 658,
+  "60–75": 653,
+  "75–90": 720,
+  "stoppage": 268
+ },
+ "ball_won": {
+  "Own third": [
+   0.0064,
+   39842
+  ],
+  "Own half, upper part": [
+   0.0085,
+   16617
+  ],
+  "Just past halfway": [
+   0.0178,
+   7934
+  ],
+  "Final third": [
+   0.0371,
+   2320
+  ]
+ },
+ "restarts": {
+  "Corner": [
+   0.0386,
+   15120
+  ],
+  "Free Kick": [
+   0.0137,
+   45670
+  ],
+  "Penalty": [
+   0.775,
+   400
+  ],
+  "Throw-in": [
+   0.006,
+   69239
+  ]
+ },
+ "first_goal": {
+  "matches": 1395,
+  "win": 0.6953405017921147,
+  "draw": 0.2007168458781362,
+  "loss": 0.1039426523297491
+ },
+ "styles": {
+  "La Liga": {
+   "foul": 31.9,
+   "dribble": 38.3
+  },
+  "Ligue 1": {
+   "foul": 29.7,
+   "dribble": 32.8
+  },
+  "Premier League": {
+   "foul": 25.0,
+   "dribble": 36.1
+  },
+  "Serie A": {
+   "foul": 33.3,
+   "dribble": 30.8
+  }
+ },
+ "after_scoring": {
+  "conceded_per_90": [
+   0.886,
+   1.309,
+   1.243
+  ],
+  "goals": [
+   177,
+   199,
+   140
+  ],
+  "minutes": [
+   17983.0,
+   13684.0,
+   10133.0
+  ]
+ },
+ "headers": {
+  "Under 6 m": {
+   "foot": 0.4988,
+   "head": 0.2556
+  },
+  "6 to 9 m": {
+   "foot": 0.2888,
+   "head": 0.1155
+  },
+  "9 to 12 m": {
+   "foot": 0.1811,
+   "head": 0.0535
+  },
+  "12 to 16 m": {
+   "foot": 0.12,
+   "head": 0.0241
+  }
+ },
+ "pressure": {
+  "Under 10 m": {
+   "free": 0.8111,
+   "pressed": 0.6853
+  },
+  "10 to 20 m": {
+   "free": 0.8918,
+   "pressed": 0.7644
+  },
+  "20 to 30 m": {
+   "free": 0.8313,
+   "pressed": 0.6914
+  },
+  "30 to 40 m": {
+   "free": 0.6716,
+   "pressed": 0.556
+  },
+  "Over 40 m": {
+   "free": 0.4209,
+   "pressed": 0.3447
+  }
+ },
+ "leicester": {
+  "share": 0.4023,
+  "rank": 18,
+  "points": 81,
+  "correlation": {
+   "La Liga": 0.6,
+   "Ligue 1": 0.63,
+   "Premier League": 0.44,
+   "Serie A": 0.82
+  }
+ },
+ "world_cup_fouls_per_90": {
+  "Men 2018": 26.6,
+  "Men 2022": 24.1,
+  "Women 2019": 20.16,
+  "Women 2023": 19.18
+ },
+ "top_30_moves": {
+  "Gareth Barry": {
+   "pass": 29,
+   "carry": 1
+  },
+  "Francesc Fàbregas i Soler": {
+   "pass": 27,
+   "carry": 3
+  },
+  "Eden Hazard": {
+   "carry": 17,
+   "pass": 13
+  },
+  "Wes Hoolahan": {
+   "pass": 19,
+   "carry": 11
+  }
+ }
+}
