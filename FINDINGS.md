@@ -1,7 +1,8 @@
 # Findings so far
 
-Phases 2 and 3, January 2027. Phase 2 was run in full twice, on Google Colab and on a
-development machine. Phase 3 was run once, on a Colab GPU. Small differences between runs are normal. The locked test matches
+Phases 2 to 4, January 2027. Phase 2 was run in full twice, on Google Colab and on a
+development machine. Phase 3 was run once, on a Colab GPU. Phase 4's final run was on a
+Kaggle GPU. Small differences between runs are normal. The locked test matches
 (Euro 2024, Bundesliga 2023/24) have not been used.
 
 ## 1. The model's percentages can be trusted
@@ -39,8 +40,8 @@ changed between them. The brackets are 95% intervals. They cover which matches w
 sampled, not differences between training runs, so the true uncertainty is wider. Both
 runs used the same 335 matches with and without positions, in five folds split by match.
 
-The facts are simple counts, such as defenders nearby. Whether a graph network can get
-more from the same snapshots is the question for Phase 4.
+The facts are simple counts, such as defenders nearby. Section 7
+tests whether a graph network can get more from the same snapshots.
 
 ## 4. Riyad Mahrez comes out on top in 2015/16
 
@@ -82,6 +83,50 @@ So XGBoost stays as the action model. The transformer had about 640,000 paramete
 set of training settings, chosen before seeing these results. A larger or better-tuned one
 might do better. The next step is different information, not a longer history: where the
 other players are (Phase 4).
+
+## 7. Player positions help a little, and simple counts do as well as the graph network
+
+![Phase 4](results/figures/phase4_positions.png)
+
+Every method here starts from an action model that never saw these 335 matches, then
+adjusts it. The table shows how much each one reduces the loss.
+
+| Method | Scoring | Conceding |
+|---|---|---|
+| Simple position counts | 0.14% (0.04% to 0.23%) | 0.27% (0.12% to 0.43%) |
+| Graph network, average of two runs | 0.11% (0.04% to 0.19%) | 0.28% (0.11% to 0.46%) |
+| Both combined | 0.17% (0.11% to 0.24%) | 0.31% (0.16% to 0.47%) |
+| Same network, players removed | -0.03% (-0.07% to 0.01%) | 0.17% (0.04% to 0.30%) |
+
+- **Positions help with scoring.** With the players removed, the network's gain disappears.
+- **For conceding, only part of the gain comes from positions.** The network without players
+  keeps more than half of it. The simple counts still beat the same method without
+  positions, by 0.17% (0.06% to 0.29%).
+- **The graph network did not beat the simple counts.** The difference is -0.03% for scoring
+  (-0.12% to 0.07%) and 0.00% for conceding (-0.12% to 0.14%).
+- **These gains are small.** They are well under 1% of the loss.
+
+### The network does understand the pitch
+
+It learned to predict whether a pass succeeds before it learned about goals.
+
+| Model | Better than guessing | AUC |
+|---|---|---|
+| Pass distance | 13% | 0.71 |
+| Start and end of the pass | 38% | 0.89 |
+| Graph network | 49% | 0.94 |
+
+For failed passes, the recorded end is where the ball was stopped, which makes this task
+easier for all three. The skill is real, but it adds little about goals, probably because the
+action model already knows how each action turned out.
+
+### This was the second attempt
+
+In the first attempt every model learned directly from goals, and none added anything clear
+(`results/phase4_first_attempt.json`). Goals are too rare for 335 matches to teach a network
+much. In the second, models learned from how promising the situation was three actions later
+(`outlook` in `fv/values.py`) and were still judged on real goals. The change was made after
+seeing the first results on the same matches, so the locked test in Phase 5 is the fair check.
 
 ## Limits
 

@@ -18,8 +18,8 @@ Data: **StatsBomb** ([credit](#credit))
 | 1 | Data: 3,961 matches, 6.7 million actions, 644,000 player snapshots | Done |
 | 2 | Simple model: XGBoost on the last three actions | Done |
 | 3 | Transformer on longer action sequences: [tied with XGBoost](FINDINGS.md#6-the-transformer-did-not-beat-the-simple-model) | Done |
-| 4 | Graph neural network on player positions | Next |
-| 5 | Final test on locked matches, and club vs international bias test | Planned |
+| 4 | Graph neural network on player positions: [a small gain, matched by simple counts](FINDINGS.md#7-player-positions-help-a-little-and-simple-counts-do-as-well-as-the-graph-network) | Done |
+| 5 | Final test on locked matches, and club vs international bias test | Next |
 | 6 | Match viewer app | Planned |
 
 ## Run it without Colab
@@ -32,6 +32,7 @@ python scripts/check_data.py         # checks the dataset
 python scripts/train_simple.py       # trains and tests the models
 python scripts/value_players.py      # values the Premier League 2015/16
 python scripts/train_transformer.py  # Phase 3, needs a GPU
+python scripts/train_graph.py        # Phase 4, needs a GPU
 ```
 
 ## How it is organised
@@ -41,12 +42,13 @@ python scripts/train_transformer.py  # Phase 3, needs a GPU
 | `fv/actions.py` | Turns raw events into actions and labels goals |
 | `fv/features.py` | Describes each situation for the model |
 | `fv/transformer.py` | The transformer and how it reads past actions |
+| `fv/graph.py` | The graph network and how it reads a snapshot |
 | `fv/values.py` | Turns predictions into a value per action |
 | `fv/splits.py` | Decides which matches are for training, validation and the final test |
 | `scripts/` | The steps above |
 | `results/` | Metrics, player table and charts |
 | `models/` | Trained models |
-| `notebooks/` | Phases 1 and 2 in one notebook and Phase 3 in another, with Google Colab outputs |
+| `notebooks/` | Phases 1 and 2 in one notebook and Phase 3 in another, with Google Colab outputs. The Phase 4 notebook is for Kaggle and has no saved outputs |
 | `docs/` | Illustrated project plan |
 
 The Phase 2 files in `results/` and `models/` come from the development machine run. The notebook
