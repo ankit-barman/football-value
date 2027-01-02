@@ -1,6 +1,7 @@
 # Findings: the playmakers nobody counts
 
-The short version, without the maths. The full tests are in [MODEL_TESTS.md](MODEL_TESTS.md).
+The short version, without the maths. The full tests are in [MODEL_TESTS.md](MODEL_TESTS.md),
+and what the data says about football in general is in [DATA_STORIES.md](DATA_STORIES.md).
 
 ## 1. Gareth Barry: 0 goals, 0 assists, top 10
 
@@ -29,6 +30,11 @@ Each player below is in the top 20 for it, yet sits at least 20 places lower for
 
 Ranks are per 90 minutes, for players with at least 1,500 minutes. Equal scores share a rank.
 Full table: [`hidden_playmakers.csv`](results/hidden_playmakers.csv).
+
+**Each one does it differently.** Barry and Fàbregas do it almost only with passes. More than half of
+Hazard's best moves are runs with the ball.
+
+![Player maps](results/figures/player_maps.png)
 
 **Three things stand out:**
 

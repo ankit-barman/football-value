@@ -1,21 +1,28 @@
 # Football's hidden playmakers
 
-**Gareth Barry played 2,971 minutes in the 2015/16 Premier League. 0 goals. 0 assists.
-My model ranks him 10th of 247 players for build-up play.**
+![Gareth Barry: 0 goals, 0 assists, 10th of 247 players for build-up play according to my model](results/figures/hero.png)
 
-Goals and assists only count the end of a move. I trained a model on about 3,000 other matches to
-score *every* pass, run and tackle by one question: did it bring a goal closer?
+**Goals and assists only count the end of a move. I built a model that scores *every* pass, run and
+tackle by one question: did it bring a goal closer?**
+
+**[The findings](FINDINGS.md)** · **[7 stories from the data](DATA_STORIES.md)** ·
+**[How I tested it](MODEL_TESTS.md)** · **[Run it](notebooks/football_value.ipynb)**
+
+| Matches | Actions | Players ranked | Models tested | Cost |
+|:---:|:---:|:---:|:---:|:---:|
+| **3,961** | **6.7 million** | **247** | **3 kinds** | **Free tools only** |
+
+## The players nobody counts
+
+Everyone in blue is in the top 20 for build-up play, yet far lower for goals and assists.
 
 ![Hidden playmakers](results/figures/hidden_playmakers.png)
 
-| Player | Goals | Assists | Rank for goals and assists | Rank for build-up play |
-|---|---|---|---|---|
-| Gareth Barry, Everton | 0 | 0 | 199 | **10** |
-| Eden Hazard, Chelsea | 4 | 3 | 69 | **9** |
-| Marc Albrighton, Leicester | 2 | 7 | 66 | **11** |
-| Cesc Fàbregas, Chelsea | 5 | 7 | 47 | **3** |
+**Each one does it differently.** Barry and Fàbregas open defences with passes. Hazard runs at them.
 
-**[See all the findings →](FINDINGS.md)**
+![Player maps](results/figures/player_maps.png)
+
+**[See the full list →](FINDINGS.md)**
 
 ## One pass explains the whole idea
 
@@ -25,9 +32,29 @@ Fàbregas finds Diego Costa in the box. The chance of a goal jumps from 6% to 29
 score, so there is no assist and the pass is forgotten. My model gives Fàbregas **+23 points**
 for it.
 
+## What the data says about football
+
+| | |
+|:---:|:---:|
+| ![Danger map](results/figures/data_danger_map.png) | ![Ball won](results/figures/data_ball_won.png) |
+| **The danger zone is tiny** | **Win the ball high, score 6 times as often** |
+| ![Long shots](results/figures/data_long_shots.png) | ![Restarts](results/figures/data_restarts.png) |
+| **40% of shots, 13% of goals** | **Corners are overrated** |
+
+**[Read all 7 stories →](DATA_STORIES.md)**
+
+## Where this could help
+
+- **Scouting:** spot useful players whose goals and assists look ordinary.
+- **Coaching:** see which passes and runs really create danger.
+- **Media and fans:** settle the "what does he even do?" argument with evidence.
+
+This is a personal project. The free data cannot be used commercially.
+
 ## How it works
 
-1. **Learn.** The model studies millions of actions and what happened next.
+1. **Learn.** The model studied millions of actions from about 3,000 other matches, and what
+   happened next.
 2. **Predict.** After every action, it estimates the chance of a goal at either end.
 3. **Score.** A player earns the change he made. Lose the ball and the score goes down.
 
@@ -69,6 +96,7 @@ python scripts/check_data.py         # checks the dataset
 python scripts/train_simple.py       # trains and tests the models
 python scripts/value_players.py      # values the Premier League 2015/16
 python scripts/hidden_playmakers.py  # finds the hidden playmakers
+python scripts/explore_data.py       # draws the data stories
 python scripts/train_transformer.py  # Phase 3, needs a GPU
 python scripts/train_graph.py        # Phase 4, needs a GPU
 python scripts/final_test.py --rehearse  # Phase 5 on practice matches
@@ -83,6 +111,7 @@ python scripts/final_test.py --rehearse  # Phase 5 on practice matches
 | `fv/transformer.py` | The transformer and how it reads past actions |
 | `fv/graph.py` | The graph network and how it reads a snapshot |
 | `fv/values.py` | Turns predictions into a value per action |
+| `fv/stories.py` | Draws the data stories and the front page images |
 | `fv/splits.py` | Decides which matches are for training, validation and the final test |
 | `scripts/` | The steps above |
 | `results/` | Metrics, player table and charts |
