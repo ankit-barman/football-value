@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hidden playmakers</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a14);--ink:light-dark(#14211b,#eef4f0);--soft:light-dark(#56655d,#a9bab1);--line:light-dark(#d9e0dc,#274236);--pick:light-dark(#e7f1eb,#163427);--deep:#0f3d2b;--grass:#14503a;--gold:#ffd84d;--pale:#cfe2d8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}button,input,select{font:inherit;font-size:16px;min-height:44px;border-radius:6px}button{cursor:pointer}
+:focus-visible{outline:3px solid #ff8a3d;outline-offset:2px}
+.band{padding:28px max(16px,calc((100vw - 1120px)/2))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--deep);color:#fff;padding-top:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.bar h1{font-size:22px}.find{position:relative;flex:1 1 260px;max-width:420px}
+.find input{width:100%;background:#fff;color:#14211b;border:0;padding:0 14px}
+#hits{position:absolute;z-index:5;left:0;right:0;top:48px;background:#fff;color:#14211b;border-radius:6px;box-shadow:0 10px 30px #0006;overflow:hidden}
+#hits button{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;border-radius:0;background:none;color:inherit;padding:8px 14px;text-align:left}
+#hits button:hover,#hits button.on{background:#e7f1eb}#hits span{color:#56655d;text-align:right}#hits p{padding:12px 14px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+#name{font-size:clamp(40px,11vw,68px)}#sub{color:var(--pale);margin-top:4px}
+#said{font-size:19px;line-height:1.4;margin-top:14px;max-width:34em}
+.ranks{margin-top:18px;display:grid;gap:14px}.ranks div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+.ranks b{font:700 26px/1 "Barlow Condensed",sans-serif}.ranks i{grid-column:1/-1;height:10px;border-radius:5px;background:#ffffff24;position:relative}
+.ranks i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:5px;background:var(--c)}
+.ends{font-size:13px;color:var(--pale)}
+#pitch{display:block;width:100%;height:auto;background:var(--grass);border-radius:6px;touch-action:manipulation}
+#pitch .hit{cursor:pointer}.move{margin-top:12px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;text-align:center}
+.move button{background:#ffffff1f;color:#fff;border:0;font-size:22px;padding:0}.move button:hover{background:#ffffff38}
+#jump{font-size:clamp(34px,9vw,46px);color:var(--gold)}#what{color:#fff}#then{color:var(--pale)}
+.tip{font-size:14px;color:var(--pale);text-align:center;margin-top:10px}
+#moves{display:none;margin-top:22px;border-top:1px solid #ffffff2e}#moves button{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:36px;border:0;border-bottom:1px solid #ffffff1c;border-radius:0;background:none;color:var(--pale);text-align:left;font-size:15px;padding:4px 8px}#moves b{color:#fff}#moves button:hover{background:#ffffff14}#moves .on{background:#ffffff1f;color:#fff}#moves .on b{color:var(--gold)}
+@media(min-width:800px){#moves{display:block}.stage{grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:48px;align-items:start}.info{padding-top:20px}}
+</style>
+<main><section class="band top">
+<div class="bar"><h1>Football’s hidden playmakers</h1>
+<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search 247 players" aria-label="Search for a player" aria-controls="hits"><div id="hits" hidden></div></div></div>
+<div class="stage"><div class="info"><h2 id="name">Loading players…</h2><p id="sub">Premier League 2015/16</p><p id="said"></p>
+<div class="ranks" id="ranks"></div><div id="moves"></div></div>
+<div><svg id="pitch" viewBox="-3 -4 74 80" role="img" aria-label="The player's twelve most dangerous moves on a pitch"></svg>
+<div class="move"><button id="prev" aria-label="Previous move">‹</button><div aria-live="polite"><div class="big" id="jump">&nbsp;</div><div id="what">&nbsp;</div><div id="then">&nbsp;</div></div><button id="next" aria-label="Next move">›</button></div>
+<p class="tip">His 12 most dangerous passes and runs. Tap an arrow to see what it was worth. Dashed arrows are runs with the ball.</p></div></div>
+</section>
+<style>
+.list h2{font-size:34px}.list>p{color:var(--soft);margin:6px 0 16px;max-width:40em}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.tools select{flex:1 1 150px;max-width:260px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:0 10px}
+.seg{display:flex;flex:1 1 300px;max-width:360px}.seg button{flex:1;border:1px solid var(--line);background:none;color:inherit;border-radius:0;padding:0 8px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}.seg [aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.row,.head{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px 62px;gap:8px;align-items:center;width:100%;text-align:right}
+.head{font-size:13px;color:var(--soft);padding:0 8px 6px;border-bottom:1px solid var(--line)}
+.row{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;padding:10px 8px}.row:hover,.row.on{background:var(--pick)}
+.row span:first-child,.head span:first-child{text-align:left}.row small{display:block;color:var(--soft);font-size:14px}.row b{font:700 24px/1 "Barlow Condensed",sans-serif}
+#more{margin-top:14px;width:100%;border:1px solid var(--line);background:none;color:inherit}
+</style>
+<section class="band list"><h2>Who creates without the credit?</h2><p>Hidden playmakers are in the top 20 for build-up play, but at least 20 places lower for goals and assists.</p>
+<div class="tools"><div class="seg"><button id="hid" aria-pressed="true">Hidden playmakers</button><button id="all" aria-pressed="false">Everyone</button></div>
+<select id="team" aria-label="Team"><option value="">All teams</option></select>
+<select id="sort" aria-label="Sort by"><option value="build">Best for build-up</option><option value="gap">Most overlooked</option><option value="ga">Most goals and assists</option></select></div>
+<div class="head"><span>Player</span><span>Goals</span><span>Assists</span><span>Build-up rank</span></div><div id="rows"></div><button id="more" hidden>Show more</button></section>
+<style>
+.how{border-top:1px solid var(--line)}.how h2{font-size:28px;margin-bottom:10px}.cols{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.cols p+p{margin-top:10px}
+.how a{color:inherit;font-weight:600}.logo{background:#fff;padding:10px 12px;border-radius:6px;width:230px;max-width:100%;display:block;margin:28px 0 8px}.src{font-size:14px;color:var(--soft);max-width:60em}
+</style>
+<section class="band how"><div class="cols"><div><h2>How it works</h2><p>A model studied about 3,000 other matches. After every pass, run or tackle, it estimates the chance that a goal comes soon.</p><p>A player gets the change he made. If his pass lifts the chance from 6% to 29%, he earns 23 points.</p></div>
+<div><h2>What it can’t tell you</h2><p>It is unfair to defenders, because good positioning never touches the ball. It is also hard on strikers, who lose the ball in tough places.</p><p>It doesn’t adjust for good teammates, and small gaps between ranks mean little. Ranks are per 90 minutes, for players with at least 1,500 minutes.</p></div></div>
+<img class="logo" src="statsbomb-logo.png" alt="StatsBomb"><p class="src">Data: StatsBomb Open Data, for non-commercial use. Goals and assists are StatsBomb’s count. Code and tests: <a href="https://github.com/ankit-barman/football-value">GitHub</a>.</p></section></main>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const plain=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ø/gi,'o').replace(/ł/gi,'l').replace(/[’']/g,'').toLowerCase();
+const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const kind={pass:'Pass',cross:'Cross',carry:'Run with the ball'},pc=v=>v<1?'<1%':Math.round(v)+'%';
+let P=[],me=null,sel=0,only=true,shown=30,hot=-1,found=[];
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+
+function verdict(p){
+  if(p.hidden)return `Hidden playmaker. ${nth(p.build)} for build-up play, but only ${nth(p.ga)} for goals and assists.`;
+  if(p.build<=20&&p.ga<=30)return `Creates, and gets the credit. ${nth(p.build)} for build-up play and ${nth(p.ga)} for goals and assists.`;
+  if(p.ga<=30&&p.build-p.ga>=60)return `More finisher than builder. ${nth(p.ga)} for goals and assists, ${nth(p.build)} for build-up play.`;
+  return `${nth(p.build)} for build-up play, ${nth(p.ga)} for goals and assists.`;
+}
+function pitch(){
+  const low=Math.min(50,...me.moves.map(m=>Math.min(m[1],m[3])-3)),h=105-Math.max(low,-3),line='fill="none" stroke="#ffffff66" stroke-width=".35"';
+  const svg=$('pitch');svg.setAttribute('viewBox',`-3 -4 74 ${h+5}`);
+  const arrow=(m,i)=>{const on=i===sel,[x1,y1,x2,y2]=[m[2],105-m[1],m[4],105-m[3]],c=on?'#ffd84d':m[0]==='carry'?'#ffb38a':'#ffffff',
+    a=Math.atan2(y2-y1,x2-x1),s=on?2.6:1.8,w=.45,pt=k=>`${x2-s*Math.cos(a+k)},${y2-s*Math.sin(a+k)}`;
+    const bx=x2-s*.8*Math.cos(a),by=y2-s*.8*Math.sin(a);
+    return `<g class="hit" data-i="${i}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0000" stroke-width="5"/><line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${on?.95:.5}" opacity="${on?1:.55}" ${m[0]==='carry'?'stroke-dasharray="1.5 1"':''}/><polygon points="${x2},${y2} ${pt(w)} ${pt(-w)}" fill="${c}" opacity="${on?1:.7}"/></g>`};
+  const m=me.moves[sel],put=(x,y,t)=>`<text x="${Math.min(63,Math.max(5,x))}" y="${y}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="5" fill="#ffd84d" stroke="#14503a" stroke-width="1.1" paint-order="stroke">${t}</text>`;
+  const A=Math.atan2(m[1]-m[3],m[4]-m[2]),y1=105-m[1],y2=105-m[3],behind=[m[2]-5*Math.cos(A),y1-4.5*Math.sin(A)+1.8],ahead=y2<9?[m[4],y2+6.2]:[m[4]+5*Math.cos(A),y2+4.5*Math.sin(A)+1.8];
+  const order=me.moves.map((_,i)=>i).sort((a,b)=>(a===sel)-(b===sel));
+  svg.innerHTML=`<rect x="0" y="0" width="68" height="105" ${line}/><line x1="0" y1="52.5" x2="68" y2="52.5" ${line}/><circle cx="34" cy="52.5" r="9.15" ${line}/><rect x="13.84" y="0" width="40.32" height="16.5" ${line}/><rect x="24.84" y="0" width="18.32" height="5.5" ${line}/><path d="M26.7 16.5a9.15 9.15 0 0 0 14.6 0" ${line}/><circle cx="34" cy="11" r=".4" fill="#ffffff88"/><rect x="30.34" y="-2.2" width="7.32" height="2.2" fill="#ffffff22" stroke="#fff" stroke-width=".4"/>`
+   +order.map(i=>arrow(me.moves[i],i)).join('')+`<circle id="ball" cx="${m[4]}" cy="${105-m[3]}" r="1.15" fill="#fff" stroke="#0f3d2b" stroke-width=".3" pointer-events="none"/>`+put(...behind,pc(m[5]))+put(...ahead,pc(m[6]));
+  $('moves').innerHTML=me.moves.map((m,i)=>`<button data-i="${i}"${i===sel?' class="on" aria-current="true"':''}><b>${pc(m[5])} → ${pc(m[6])}</b><span>${m[0]==='carry'?'Run':kind[m[0]]}, ${esc(m[8])}</span></button>`).join('');
+  if(!calm.matches)$('ball').animate([{transform:`translate(${m[2]-m[4]}px,${m[3]-m[1]}px)`},{transform:'none'}],{duration:700,easing:'cubic-bezier(.3,0,.3,1)'});
+  $('jump').textContent=pc(m[5])+' → '+pc(m[6]);$('what').textContent=`${kind[m[0]]}, ${m[7]} min, ${m[8]}`;
+  $('then').textContent=(m[9]?'His team scored soon after.':'No goal followed.')+` Move ${sel+1} of ${me.moves.length}`;
+}
+function show(id,jump){
+  me=P.find(p=>p.id===id)||P.find(p=>p.id==='gareth-barry')||P[0];sel=0;
+  $('name').textContent=me.name;$('sub').textContent=`${me.team} · ${plural(me.goals,'goal')}, ${plural(me.assists,'assist')} in ${me.min.toLocaleString('en')} minutes`;
+  $('said').textContent=verdict(me);
+  const bar=(t,r,c)=>`<div><span>${t}</span><b>${nth(r)}</b><i style="--w:${Math.max(2,100*(P.length+1-r)/P.length)}%;--c:${c}"></i></div>`;
+  $('ranks').innerHTML=bar('Goals and assists',me.ga,'#ffffff')+bar('Build-up play',me.build,'var(--gold)')+`<p class="ends">Rank out of ${P.length} players. A longer bar is better.</p>`;
+  pitch();rows();if(jump)scrollTo({top:0,behavior:calm.matches?'auto':'smooth'});
+}
+function go(id){if(location.hash.slice(1)===id)show(id,true);else location.hash=id}
+function rows(){
+  const t=$('team').value,s=$('sort').value,L=P.filter(p=>(!only||p.hidden)&&(!t||p.team===t)).sort(s==='gap'?(a,b)=>(b.ga-b.build)-(a.ga-a.build):(a,b)=>a[s]-b[s]||a.build-b.build);
+  $('rows').innerHTML=L.slice(0,shown).map(p=>`<button class="row${p===me?' on':''}" data-id="${esc(p.id)}"><span>${esc(p.name)}<small>${esc(p.team)}</small></span><span>${p.goals}</span><span>${p.assists}</span><b>${p.build}</b></button>`).join('')||`<p style="padding:16px 8px">No hidden playmakers in this team. Choose Everyone to see all its players.</p>`;
+  $('more').hidden=L.length<=shown;
+}
+function search(){
+  const v=plain($('q').value.trim()),box=$('hits');hot=-1;if(!v){box.hidden=true;return}
+  found=P.filter(p=>plain(p.name+' '+p.team).includes(v)).sort((a,b)=>plain(b.name).includes(v)-plain(a.name).includes(v)).slice(0,6);box.hidden=false;
+  box.innerHTML=found.map(p=>`<button data-id="${esc(p.id)}"><b>${esc(p.name)}</b><span>${esc(p.team)}</span></button>`).join('')||'<p>No player found. Only those with 1,500 minutes or more are here.</p>';
+}
+const pick=id=>{$('q').value='';$('hits').hidden=true;$('q').blur();go(id)};
+const step=d=>{if(!me)return;sel=(sel+d+me.moves.length)%me.moves.length;pitch()};
+$('q').oninput=search;$('q').onkeydown=e=>{const b=[...$('hits').querySelectorAll('button')];
+  if(e.key==='Escape')$('hits').hidden=true;if(e.key==='Enter'&&b.length)pick(b[Math.max(0,hot)].dataset.id);
+  if(/Arrow(Up|Down)/.test(e.key)&&b.length){e.preventDefault();hot=(hot+(e.key==='ArrowDown'?1:-1)+b.length)%b.length;b.forEach((x,i)=>x.classList.toggle('on',i===hot))}};
+$('hits').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))$('hits').hidden=true});
+$('rows').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.id)};
+$('pitch').onclick=e=>{const g=e.target.closest('.hit');if(g){sel=+g.dataset.i;pitch()}};
+$('moves').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;pitch();$('moves').children[sel].focus()}};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+for(const [i,v] of [['hid',true],['all',false]])$(i).onclick=()=>{only=v;shown=30;$('hid').setAttribute('aria-pressed',v);$('all').setAttribute('aria-pressed',!v);rows()};
+$('team').onchange=$('sort').onchange=()=>{shown=30;rows()};$('more').onclick=()=>{shown+=40;rows()};
+addEventListener('hashchange',()=>P.length&&show(location.hash.slice(1),true));
+fetch('players.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{P=d;$('team').insertAdjacentHTML('beforeend',[...new Set(P.map(p=>p.team))].sort().map(t=>`<option>${esc(t)}</option>`).join(''));show(location.hash.slice(1))})
+ .catch(()=>{$('name').textContent='The players didn’t load';$('said').textContent='Refresh the page to try again.'});
+}</script></body></html>
