@@ -20,10 +20,8 @@ from fv.values import action_values, restart_rates  # noqa: E402
 LEAGUE, MIN_MINUTES = "2_27", 1500
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--data", default="data")
-    data = Path(ap.parse_args().data)
+def value_league(data):
+    """Every action in the league with its value, plus all matches and the restart averages."""
     m = pd.read_parquet(data / "matches.parquet")
     others = m[(m.split != "test") & ~((m.competition_id == 2) & (m.season_id == 27))]
     sample = pd.concat([
@@ -40,6 +38,13 @@ def main():
     a["p_score"], a["p_concede"] = p["scores"], p["concedes"]
     a["attack"], a["defence"] = action_values(a, p["scores"], p["concedes"], rates)
     a["value"] = a.attack + a.defence
+    return a, m, rates
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="data")
+    a, m, rates = value_league(Path(ap.parse_args().data))
 
     ids = a.match_id.unique().tolist()
     with ThreadPoolExecutor(8) as ex:
