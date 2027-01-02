@@ -147,3 +147,52 @@ def final_test(metrics):
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, frameon=False, ncols=2, loc="upper right", bbox_to_anchor=(.995, 1 - .05 / h))
     fig.tight_layout(rect=(0, 0, 1, 1 - .7 / h)); return fig
+
+
+SHORT = {"Francesc Fàbregas i Soler": "Fàbregas", "Oscar dos Santos Emboaba Júnior": "Oscar",
+         "Pedro Eliezer Rodríguez Ledesma": "Pedro", "Sergio Leonel Agüero del Castillo": "Agüero",
+         "Romelu Lukaku Menama": "Lukaku", "Willian Borges da Silva": "Willian"}
+
+
+def hidden(t):
+    """Build-up value against goals and assists, with the hidden playmakers picked out."""
+    fig, ax = plt.subplots(figsize=(9.5, 6.6))
+    stars = ["Mesut Özil", "Riyad Mahrez", "Dimitri Payet", "Sergio Leonel Agüero del Castillo",
+             "Jamie Vardy", "Harry Kane", "Romelu Lukaku Menama"]
+    star = t.player.isin(stars)
+    ax.axhline(0, color="#c2c2c2", lw=1)
+    for d, colour, size in ((t[~t.hidden & ~star], "#cfd4d8", 26), (t[star], ORANGE, 60), (t[t.hidden], BLUE, 80)):
+        ax.scatter(d.goals_assists_per90, d.build_up_per90, s=size, color=colour, edgecolor="white", lw=1, zorder=3)
+    nudge = {"Marc Albrighton": (-9, 3, "right"), "Leighton Baines": (-9, -10, "right"),
+             "Oscar dos Santos Emboaba Júnior": (-9, -9, "right"), "Willian Borges da Silva": (9, -9, "left"),
+             "Dimitri Payet": (-9, -4, "right"),
+             "Pedro Eliezer Rodríguez Ledesma": (0, 9, "center"), "Manuel Lanzini": (8, -3, "left"), "Eden Hazard": (0, 9, "center")}
+    for r in t[t.hidden | star].itertuples():
+        dx, dy, ha = nudge.get(r.player, (9, -4, "left"))
+        ax.annotate(SHORT.get(r.player, r.player.split()[-1]), (r.goals_assists_per90, r.build_up_per90), (dx, dy),
+                    textcoords="offset points", ha=ha, fontsize=10, color=INK,
+                    fontweight="bold" if r.hidden else "normal", zorder=4)
+    ax.set_xlim(-.05, 1.07); ax.set_xlabel("Goals and assists per 90 minutes"); ax.set_ylabel("Build-up value per 90 minutes")
+    ax.grid(color=GRID, lw=.8); ax.set_axisbelow(True)
+    fig.suptitle("The playmakers goals and assists miss", x=.02, y=.975, ha="left", fontsize=17, fontweight="bold")
+    fig.text(.02, .9, "Premier League 2015/16. Blue: top 20 for build-up play, but far lower for goals and assists.\n"
+             "Orange: famous names for comparison. Grey: everyone else with 1,500 minutes.",
+             color=MUTED, fontsize=10.5, va="center")
+    fig.tight_layout(rect=(0, 0, 1, .93)); return fig
+
+
+def move(before, action):
+    """One pass on the pitch, with the chance of a goal before and after it."""
+    from .plot import draw_action
+    import pandas as pd
+    fig, ax = plt.subplots(figsize=(8, 8.4))
+    draw_action(action, pd.DataFrame(columns=["teammate", "x", "y"]), ax=ax)
+    ax.set_xlim(51, 107)
+    old, new = f"{100 * before.p_score:.0f}%", f"{100 * action.p_score:.0f}%"
+    for x, y, text, dx in ((action.x, action.y, old, -4), (action.end_x, action.end_y, new, 0)):
+        ax.scatter([x], [y], s=120, color="white", zorder=5)
+        ax.text(x + dx, y + (5 if dx else -4.5), text, color="white", fontsize=22, fontweight="bold", ha="center", va="center", zorder=6)
+    fig.suptitle("One pass turned a small chance into a big one", x=.03, y=.975, ha="left", fontsize=17, fontweight="bold")
+    fig.text(.03, .915, "Cesc Fàbregas, Chelsea v Aston Villa, 2015/16. Numbers show the chance of scoring soon.\n"
+             "No goal followed, so the pass never reached the scoresheet.", color=MUTED, fontsize=10.5, va="center")
+    fig.tight_layout(rect=(0, 0, 1, .92)); return fig
