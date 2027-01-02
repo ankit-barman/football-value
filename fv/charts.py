@@ -99,3 +99,24 @@ def ladder(metrics):
     fig.text(.01, 1 - .45 / h, "Improvement over guessing the average, on the same 576 unseen matches. "
              "Blue includes a transformer. Axes do not start at zero", color=MUTED, fontsize=10, va="top")
     fig.tight_layout(rect=(0, 0, 1, 1 - .75 / h)); return fig
+
+
+def position_gain(metrics):
+    """Phase 4: what each way of using positions adds to the action model."""
+    v = {n: r["Action model"] for n, r in metrics["versus"].items() if n != "Action model"}
+    names = sorted(v, key=lambda n: -v[n]["scores"]["all"]["loss_reduction"])
+    h = 1.7 + .42 * len(names)
+    fig, axes = plt.subplots(1, 2, figsize=(11, h), sharey=True)
+    for ax, key, label in zip(axes, ("scores", "concedes"), ("Scoring", "Conceding")):
+        ax.axvline(0, color="#c2c2c2", lw=1.2)
+        for i, n in enumerate(names):
+            r, c = v[n][key]["all"], BLUE if "raph" in n else ORANGE
+            ax.plot([100 * q for q in r["ci95"]], [i, i], color=c, lw=2)
+            ax.plot(100 * r["loss_reduction"], i, "o", color=c, ms=9, mec="white", mew=1.5)
+        ax.grid(axis="x", color=GRID, lw=.8); ax.set_axisbelow(True); ax.tick_params(axis="y", length=0)
+        ax.set_xlabel("Reduction in log loss (%)"); ax.set_title(label, loc="left", fontsize=12)
+    axes[0].set_yticks(range(len(names)), names); axes[0].invert_yaxis()
+    fig.suptitle("What each method adds to the action model", x=.01, y=1 - .1 / h, va="top", ha="left", fontsize=14, fontweight="bold")
+    fig.text(.01, 1 - .45 / h, f"{metrics['matches']} matches, five folds, 95% intervals. Blue uses the graph network. "
+             "Crossing zero means unproven", color=MUTED, fontsize=10, va="top")
+    fig.tight_layout(rect=(0, 0, 1, 1 - .7 / h)); return fig

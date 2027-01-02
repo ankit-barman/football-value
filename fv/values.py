@@ -34,3 +34,28 @@ def action_values(a, p_score, p_concede, rates):
         hit = (sub == name).to_numpy()
         before_s[hit], before_c[hit] = r["scores"], r["concedes"]
     return ps - before_s, before_c - pc
+
+
+def outlook(a, p_score, p_concede, ahead=3):
+    """How promising the situation is `ahead` actions later, from the acting team's side.
+
+    A less noisy training target than "was there a goal?". If a goal comes first, the answer
+    is that goal. `p_score` and `p_concede` must come from a model whose window is shorter by
+    `ahead`, so that both parts together cover exactly the usual window.
+    """
+    n, idx = len(a), np.arange(len(a))
+    home = a["is_home"].to_numpy(bool)
+    hg, ag = a["home_goal"].to_numpy(bool), a["away_goal"].to_numpy(bool)
+    match, period = a["match_id"].to_numpy(), a["period"].to_numpy()
+    for_home, for_away = np.where(home, p_score, p_concede), np.where(home, p_concede, p_score)
+    h, w = np.zeros(n), np.zeros(n)
+    going = np.ones(n, bool)
+    for j in range(ahead + 1):
+        at = np.minimum(idx + j, n - 1)
+        going &= (idx + j < n) & (match[at] == match) & (period[at] == period)
+        goal = going & (hg | ag)[at]
+        h[goal], w[goal] = hg[at][goal], ag[at][goal]
+        going &= ~goal
+    at = np.minimum(idx + ahead, n - 1)
+    h[going], w[going] = for_home[at][going], for_away[at][going]
+    return np.column_stack([np.where(home, h, w), np.where(home, w, h)]).astype("float32")
